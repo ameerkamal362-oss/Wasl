@@ -4,6 +4,7 @@ import { signUp } from "../actions";
 
 export const metadata: Metadata = { title: "حساب جديد" };
 
-export default function SignupPage() {
-  return <AuthForm mode="signup" action={signUp} />;
+export default async function SignupPage({ searchParams }: PageProps<"/signup">) {
+  const { next } = await searchParams;
+  return <AuthForm mode="signup" action={signUp} next={typeof next === "string" ? next : undefined} />;
 }

@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getPinStatus } from "@/lib/auth";
+import { safeNext } from "@/lib/safe-next";
 import { PinSetup } from "./PinSetup";
 
 export const metadata: Metadata = { title: "الرقم السري" };
 
-export default async function PinPage() {
+export default async function PinPage({ searchParams }: PageProps<"/app/pin">) {
+  const { next: nextParam } = await searchParams;
+  const next = safeNext(typeof nextParam === "string" ? nextParam : null);
   const pin = await getPinStatus();
-  if (pin.has_pin) redirect("/app");
+  if (pin.has_pin) redirect(next);
 
   return (
     <section className="mx-auto flex max-w-md flex-col items-center gap-6 text-center">
@@ -23,7 +26,7 @@ export default async function PinPage() {
           رح تستعمله لتأكيد كل وصل. مختلف عن كلمة السر، وما حدا بيعرفه غيرك.
         </p>
       </div>
-      <PinSetup />
+      <PinSetup next={next} />
       <p className="w-full rounded-xl bg-warn-bg px-4 py-2 text-xs text-warn-ink">
         وصل ما رح يطلب منك رقمك السري أبداً، لا برسالة ولا باتصال.
       </p>

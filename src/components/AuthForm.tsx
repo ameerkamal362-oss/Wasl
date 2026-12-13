@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import type { FormState } from "@/app/(auth)/actions";
 import { LogoMark } from "@/components/Logo";
+import { GoogleButton, googleEnabled } from "@/components/GoogleButton";
 
 type Mode = "signup" | "login";
 
@@ -34,7 +35,7 @@ export function AuthForm({
 
       <nav aria-label="نوع الدخول" className="grid grid-cols-2 rounded-2xl bg-surface p-1">
         <Link
-          href="/signup"
+          href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"}
           aria-current={isSignup ? "page" : undefined}
           className={`flex h-11 items-center justify-center rounded-xl text-sm ${
             isSignup ? "bg-card font-semibold shadow-sm" : "text-muted"
@@ -43,7 +44,7 @@ export function AuthForm({
           حساب جديد
         </Link>
         <Link
-          href="/login"
+          href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
           aria-current={!isSignup ? "page" : undefined}
           className={`flex h-11 items-center justify-center rounded-xl text-sm ${
             !isSignup ? "bg-card font-semibold shadow-sm" : "text-muted"
@@ -52,6 +53,17 @@ export function AuthForm({
           دخول
         </Link>
       </nav>
+
+      {googleEnabled && (
+        <>
+          <GoogleButton next={next} />
+          <div className="flex items-center gap-3 text-xs text-muted" aria-hidden="true">
+            <span className="h-px flex-1 bg-line" />
+            أو بالإيميل
+            <span className="h-px flex-1 bg-line" />
+          </div>
+        </>
+      )}
 
       <form action={formAction} className="flex flex-col gap-4" noValidate>
         {next && <input type="hidden" name="next" value={next} />}

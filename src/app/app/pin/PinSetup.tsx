@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { PinPad } from "@/components/PinPad";
 import { savePin } from "./actions";
 
-export function PinSetup() {
+export function PinSetup({ next: dest }: { next: string }) {
   const router = useRouter();
   const [stage, setStage] = useState<"enter" | "confirm">("enter");
   const [first, setFirst] = useState("");
@@ -16,7 +16,7 @@ export function PinSetup() {
   const value = stage === "enter" ? first : second;
   const setValue = stage === "enter" ? setFirst : setSecond;
 
-  function next() {
+  function advance() {
     setError(null);
     if (stage === "enter") {
       if (first.length < 4) return setError("الرقم لازم يكون 4 أرقام على الأقل.");
@@ -26,7 +26,7 @@ export function PinSetup() {
     start(async () => {
       const res = await savePin(first, second);
       if (res.ok) {
-        router.replace("/app");
+        router.replace(dest);
         router.refresh();
       } else {
         setError(res.error ?? null);
@@ -57,7 +57,7 @@ export function PinSetup() {
       <div className="flex w-full max-w-xs flex-col gap-2">
         <button
           type="button"
-          onClick={next}
+          onClick={advance}
           disabled={pending || value.length < 4}
           className="h-13 rounded-2xl bg-brand text-lg font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
         >

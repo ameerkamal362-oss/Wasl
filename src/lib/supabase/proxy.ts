@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext } from "@/lib/safe-next";
 
 const AUTH_PAGES = ["/login", "/signup"];
 
@@ -42,7 +43,19 @@ export async function updateSession(request: NextRequest) {
   if (!signedIn && path.startsWith("/app")) {
     return redirectTo("/login", path + request.nextUrl.search);
   }
-  if (signedIn && AUTH_PAGES.includes(path)) return redirectTo("/app");
+  if (signedIn && AUTH_PAGES.includes(path)) {
+    const url = request.nextUrl.clone();
+    url.pathname = safeNext(request.nextUrl.searchParams.get("next"));
+    url.search = "";
+    if (url.pathname.includes("?")) {
+      const [p, q] = url.pathname.split("?");
+      url.pathname = p;
+      url.search = `?${q}`;
+    }
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
 
   return response;
 }

@@ -1,0 +1,109 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import QRCode from "qrcode";
+import { requireUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { requestOrigin } from "@/lib/origin";
+import { amountWords, formatKD } from "@/lib/money";
+import { ClaimLive } from "./ClaimLive";
+import { cancelClaim, renewClaim } from "./actions";
+
+export const metadata: Metadata = { title: "QR المعاملة" };
+
+type Claim = {
+  id: string;
+  token: string;
+  kind: "cash" | "loan";
+  creator_pays: boolean;
+  amount_fils: number;
+  reason: string;
+  status: "open" | "claimed" | "cancelled";
+  expires_at: string;
+  transaction_id: string | null;
+};
+
+export default async function ClaimQrPage({ params }: PageProps<"/app/q/[id]">) {
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  await requireUser();
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("claim_requests")
+    .select("id, token, kind, creator_pays, amount_fils, reason, status, expires_at, transaction_id")
+    .eq("id", id)
+    .maybeSingle();
+  const claim = data as Claim | null;
+  if (!claim) notFound();
+  if (claim.status === "claimed" && claim.transaction_id) redirect(`/app/tx/${claim.transaction_id}`);
+
+  const expired = claim.status === "open" && new Date(claim.expires_at) <= new Date();
+  const live = claim.status === "open" && !expired;
+  const url = `${await requestOrigin()}/c/${claim.token}`;
+  const svg = live
+    ? await QRCode.toString(url, {
+        type: "svg",
+        margin: 1,
+        errorCorrectionLevel: "M",
+        color: { dark: "#1E1B4B", light: "#FFFFFF" },
+      })
+    : null;
+
+  const what =
+    claim.kind === "loan"
+      ? claim.creator_pays
+        ? "إنت بتسلّف"
+        : "إنت بتستلف"
+      : claim.creator_pays
+        ? "إنت بتدفع كاش"
+        : "إنت بتستلم كاش";
+
+  return (
+    <div className="mx-auto flex max-w-sm flex-col items-center gap-4 text-center">
+      <ClaimLive id={claim.id} expiresAt={claim.expires_at} live={live} />
+      <p className="text-muted">{what}</p>
+      <p className="text-4xl font-bold" dir="ltr">
+        {formatKD(claim.amount_fils)} <small className="text-lg">د.ك</small>
+      </p>
+      <p className="font-semibold text-brand">{amountWords(claim.amount_fils)}</p>
+      <p className="text-sm text-muted">{claim.reason}</p>
+
+      {live && svg ? (
+        <>
+          <div
+            role="img"
+            aria-label="كود QR للمعاملة"
+            className="w-72 max-w-full rounded-3xl border-2 border-brand bg-white p-4 [&>svg]:h-auto [&>svg]:w-full"
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+          <p className="rounded-2xl bg-surface p-4 text-sm leading-7">
+            خلّي الطرف الثاني يصوّره <b>بكاميرا موبايله</b>. لما يمسحه رح يطلعلك اسمه هون، وتأكد إنه
+            نفس الشخص اللي قدامك.
+          </p>
+          <form action={cancelClaim.bind(null, claim.id)}>
+            <button type="submit" className="h-11 text-sm text-muted underline">
+              إلغاء الكود
+            </button>
+          </form>
+        </>
+      ) : (
+        <div className="flex w-full flex-col gap-3">
+          <p className="rounded-2xl bg-warn-bg p-4 text-sm text-warn-ink">
+            {expired ? "الكود خلص وقته (10 دقايق)." : "الكود انلغى."} ما حدا بيقدر يستعمله.
+          </p>
+          <form action={renewClaim.bind(null, claim.id)}>
+            <button
+              type="submit"
+              className="h-13 w-full rounded-2xl bg-brand font-semibold text-brand-ink hover:opacity-90"
+            >
+              اعمل كود جديد بنفس المبلغ
+            </button>
+          </form>
+          <Link href="/app" className="h-11 text-sm text-muted">
+            رجوع للرئيسية
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

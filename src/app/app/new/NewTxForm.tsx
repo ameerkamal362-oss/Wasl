@@ -127,6 +127,81 @@ export function NewTxForm({
       <Segmented name="direction" label="الاتجاه" value={direction} onChange={setDirection} options={dirOptions} />
 
       <div className="flex flex-col gap-1.5">
+        <label htmlFor="amount" className="text-sm text-muted">
+          المبلغ (د.ك)
+        </label>
+        <input
+          id="amount"
+          name="amount"
+          inputMode="decimal"
+          dir="ltr"
+          autoComplete="off"
+          placeholder="0.000"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          className={`${input} h-16 text-center text-3xl font-bold`}
+        />
+        <p className="min-h-5 text-center text-sm font-semibold text-brand" aria-live="polite">
+          {fils ? amountWords(fils) : amount ? "مبلغ مش صحيح" : ""}
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="reason" className="text-sm text-muted">
+          السبب
+        </label>
+        <input
+          id="reason"
+          name="reason"
+          maxLength={120}
+          placeholder={kind === "cash" ? "مثلاً: إيجار شهر ديسمبر" : "مثلاً: سلفة لآخر الشهر"}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          className={input}
+        />
+        <div className="flex flex-wrap gap-2">
+          {REASONS[kind].map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => setReason(r)}
+              className="h-9 rounded-full border border-line px-3 text-sm text-muted hover:border-brand hover:text-brand"
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {kind === "loan" && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="due" className="text-sm text-muted">
+            موعد السداد (اختياري)
+          </label>
+          <input id="due" name="due_date" type="date" className={input} />
+        </div>
+      )}
+
+      <section aria-label="الطرف الثاني" className="flex flex-col gap-3">
+        <button
+          type="submit"
+          name="mode"
+          value="qr"
+          disabled={submitting || !fils || reason.trim().length < 2}
+          className="flex h-16 items-center justify-center gap-3 rounded-2xl bg-brand text-lg font-bold text-brand-ink hover:opacity-90 disabled:opacity-50"
+        >
+          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          </svg>
+          {submitting ? "لحظة..." : "اعرض QR للطرف الثاني"}
+        </button>
+        <p className="text-center text-xs text-muted">
+          بيصوّره بكاميرا موبايله، بيدخل، وبتطلعله المعاملة جاهزة. الكود لمرة وحدة وبيخلص بعد 10 دقايق.
+        </p>
+        <details className="rounded-2xl border border-line p-3" open={Boolean(initialPerson) || undefined}>
+          <summary className="cursor-pointer text-sm font-semibold">أو اختار الشخص بنفسك</summary>
+          <div className="mt-3 flex flex-col gap-3">
+      <div className="flex flex-col gap-1.5">
         <p className="text-sm text-muted">
           {direction === "pay" ? "لمين؟" : "من مين؟"}
         </p>
@@ -237,61 +312,20 @@ export function NewTxForm({
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="amount" className="text-sm text-muted">
-          المبلغ (د.ك)
-        </label>
-        <input
-          id="amount"
-          name="amount"
-          inputMode="decimal"
-          dir="ltr"
-          autoComplete="off"
-          placeholder="0.000"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          className={`${input} h-16 text-center text-3xl font-bold`}
-        />
-        <p className="min-h-5 text-center text-sm font-semibold text-brand" aria-live="polite">
-          {fils ? amountWords(fils) : amount ? "مبلغ مش صحيح" : ""}
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="reason" className="text-sm text-muted">
-          السبب
-        </label>
-        <input
-          id="reason"
-          name="reason"
-          maxLength={120}
-          placeholder={kind === "cash" ? "مثلاً: إيجار شهر ديسمبر" : "مثلاً: سلفة لآخر الشهر"}
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          className={input}
-        />
-        <div className="flex flex-wrap gap-2">
-          {REASONS[kind].map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setReason(r)}
-              className="h-9 rounded-full border border-line px-3 text-sm text-muted hover:border-brand hover:text-brand"
-            >
-              {r}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {kind === "loan" && (
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="due" className="text-sm text-muted">
-            موعد السداد (اختياري)
-          </label>
-          <input id="due" name="due_date" type="date" className={input} />
-        </div>
-      )}
+            {person && (
+              <button
+                type="submit"
+                name="mode"
+                value="direct"
+                disabled={submitting || !fils || reason.trim().length < 2}
+                className="h-13 rounded-2xl border-2 border-brand font-bold text-brand disabled:opacity-50"
+              >
+                {submitting ? "لحظة..." : `اطلب التأكيد من ${other}`}
+              </button>
+            )}
+          </div>
+        </details>
+      </section>
 
       <p className="rounded-2xl bg-surface p-4 text-sm leading-7">
         {kind === "cash"
@@ -307,13 +341,6 @@ export function NewTxForm({
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={submitting || !person || !fils || reason.trim().length < 2}
-        className="h-14 rounded-2xl bg-brand text-lg font-bold text-brand-ink hover:opacity-90 disabled:opacity-50"
-      >
-        {submitting ? "لحظة..." : "اطلب التأكيد"}
-      </button>
     </form>
   );
 }

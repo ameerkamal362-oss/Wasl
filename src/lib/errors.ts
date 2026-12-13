@@ -32,6 +32,11 @@ const messages: Record<string, string> = {
   loan_not_confirmed: "السلفة لسا ما تأكدت.",
   objection_closed: "فترة الاعتراض (24 ساعة) خلصت.",
   already_objected: "اعترضت على هالوصل قبل.",
+  claim_not_found: "هالكود مش موجود. اطلب من صاحبك يعرض الكود مرة ثانية.",
+  own_claim: "هاد الكود إنت عملته. خلّي الطرف الثاني يصوّره.",
+  claim_taken: "حدا ثاني صوّر هالكود قبلك. اطلب كود جديد.",
+  claim_cancelled: "هالكود انلغى. اطلب كود جديد.",
+  claim_expired: "الكود خلص وقته (10 دقايق). اطلب كود جديد.",
 };
 
 export function errorMessage(code?: string | null, fallback = "صار خطأ. جرّب مرة ثانية.") {

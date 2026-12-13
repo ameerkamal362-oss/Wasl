@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { errorMessage } from "@/lib/errors";
+import { safeNext } from "@/lib/safe-next";
 
 export type FormState = { error?: string; values?: Record<string, string> };
 
@@ -23,13 +24,15 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
   if (password.length < 8) return { error: errorMessage("weak_password"), values };
 
   const origin = (await headers()).get("origin") ?? "";
+  const next = safeNext(field(form, "next"));
+  const pinPath = next === "/app" ? "/app/pin" : `/app/pin?next=${encodeURIComponent(next)}`;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { full_name: fullName },
-      emailRedirectTo: `${origin}/auth/callback?next=/app/pin`,
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(pinPath)}`,
     },
   });
   if (error) return { error: errorMessage(error.code), values };
@@ -37,7 +40,7 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
   if (data.user && data.user.identities?.length === 0) {
     return { error: errorMessage("user_already_exists"), values };
   }
-  if (data.session) redirect("/app/pin");
+  if (data.session) redirect(pinPath);
   redirect(`/check-email?email=${encodeURIComponent(email)}`);
 }
 
@@ -54,10 +57,6 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
 }
 
 /** Only same-site paths inside the app, never "//evil.com". */
-function safeNext(next: string) {
-  return /^\/app(\/[\w\-/]*)?(\?[\w=&\-]*)?$/.test(next) ? next : "/app";
-}
-
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();

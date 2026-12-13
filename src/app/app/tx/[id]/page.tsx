@@ -15,6 +15,7 @@ export const metadata: Metadata = { title: "المعاملة" };
 
 const EVENT_LABEL: Record<string, string> = {
   created: "انعمل الطلب",
+  scanned: "مسح الكود",
   payer_confirmed: "كبس «سلّمت»",
   receiver_confirmed: "كبس «استلمت» ✓",
   rejected: "رفض",
@@ -61,7 +62,7 @@ function Steps({ tx }: { tx: Tx }) {
 export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
   const { id } = await params;
   const [user, pin] = await Promise.all([requireUser(), getPinStatus()]);
-  if (!pin.has_pin) redirect("/app/pin");
+  if (!pin.has_pin) redirect(`/app/pin?next=${encodeURIComponent(`/app/tx/${id}`)}`);
   const data = await getTx(id);
   if (!data) notFound();
   const { tx, events, objections } = data;
@@ -150,6 +151,9 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
         <p className="rounded-2xl bg-surface p-4 text-center text-sm leading-7">
           اكبس «سلّمت» وإنت بتعطيه الفلوس. ما تترك الكاش قبل ما يطلعلك:{" "}
           <b>{otherFirst} أكّد الاستلام</b>
+          <span className="mt-2 block text-xs text-muted">
+            تأكد إن اللي قدامك هو <b>{other.full_name}</b> (<span dir="ltr">{other.email}</span>)
+          </span>
         </p>
       )}
       {turn === "receiver_confirm" && (
