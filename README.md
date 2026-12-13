@@ -18,8 +18,8 @@ npm run dev
 
 ## Status
 - [x] Brand, design and landing page
-- [ ] Supabase tables, RLS and login
-- [ ] PIN (bcrypt, lock after 5 wrong tries)
+- [x] Supabase tables, RLS and login
+- [x] PIN (bcrypt, lock after 5 wrong tries)
 - [ ] Cash transactions + two-sided confirmation + receipt
 - [ ] Loans with confirmed repayments and remaining balance
 

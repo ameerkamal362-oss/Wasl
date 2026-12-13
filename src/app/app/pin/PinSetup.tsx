@@ -1,0 +1,81 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { PinPad } from "@/components/PinPad";
+import { savePin } from "./actions";
+
+export function PinSetup() {
+  const router = useRouter();
+  const [stage, setStage] = useState<"enter" | "confirm">("enter");
+  const [first, setFirst] = useState("");
+  const [second, setSecond] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  const value = stage === "enter" ? first : second;
+  const setValue = stage === "enter" ? setFirst : setSecond;
+
+  function next() {
+    setError(null);
+    if (stage === "enter") {
+      if (first.length < 4) return setError("الرقم لازم يكون 4 أرقام على الأقل.");
+      setStage("confirm");
+      return;
+    }
+    start(async () => {
+      const res = await savePin(first, second);
+      if (res.ok) {
+        router.replace("/app");
+        router.refresh();
+      } else {
+        setError(res.error ?? null);
+        setFirst("");
+        setSecond("");
+        setStage("enter");
+      }
+    });
+  }
+
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <p className="text-center font-semibold">
+        {stage === "enter" ? "اكتب رقم جديد (4 لـ 6 أرقام)" : "أعد كتابة نفس الرقم للتأكيد"}
+      </p>
+      <PinPad
+        key={stage}
+        value={value}
+        onChange={setValue}
+        disabled={pending}
+        label={stage === "enter" ? "الرقم السري" : "تأكيد الرقم السري"}
+      />
+      {error && (
+        <p role="alert" className="w-full max-w-xs rounded-xl bg-warn-bg px-4 py-3 text-center text-sm text-warn-ink">
+          {error}
+        </p>
+      )}
+      <div className="flex w-full max-w-xs flex-col gap-2">
+        <button
+          type="button"
+          onClick={next}
+          disabled={pending || value.length < 4}
+          className="h-13 rounded-2xl bg-brand text-lg font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
+        >
+          {pending ? "لحظة..." : stage === "enter" ? "التالي" : "حفظ الرقم السري"}
+        </button>
+        {stage === "confirm" && !pending && (
+          <button
+            type="button"
+            onClick={() => {
+              setSecond("");
+              setStage("enter");
+            }}
+            className="h-11 text-sm text-muted"
+          >
+            رجوع
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

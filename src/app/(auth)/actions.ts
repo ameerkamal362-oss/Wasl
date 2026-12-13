@@ -1,0 +1,60 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { errorMessage } from "@/lib/errors";
+
+export type FormState = { error?: string; values?: Record<string, string> };
+
+function field(form: FormData, name: string) {
+  const v = form.get(name);
+  return typeof v === "string" ? v.trim() : "";
+}
+
+export async function signUp(_prev: FormState, form: FormData): Promise<FormState> {
+  const fullName = field(form, "full_name");
+  const email = field(form, "email").toLowerCase();
+  const password = typeof form.get("password") === "string" ? (form.get("password") as string) : "";
+  const values = { full_name: fullName, email };
+
+  if (fullName.length < 2 || fullName.length > 60) return { error: "اكتب اسمك (من 2 لـ 60 حرف).", values };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: errorMessage("email_address_invalid"), values };
+  if (password.length < 8) return { error: errorMessage("weak_password"), values };
+
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: fullName },
+      emailRedirectTo: `${origin}/auth/callback?next=/app/pin`,
+    },
+  });
+  if (error) return { error: errorMessage(error.code), values };
+  // Supabase hides existing emails behind an empty identities list.
+  if (data.user && data.user.identities?.length === 0) {
+    return { error: errorMessage("user_already_exists"), values };
+  }
+  if (data.session) redirect("/app/pin");
+  redirect(`/check-email?email=${encodeURIComponent(email)}`);
+}
+
+export async function signIn(_prev: FormState, form: FormData): Promise<FormState> {
+  const email = field(form, "email").toLowerCase();
+  const password = typeof form.get("password") === "string" ? (form.get("password") as string) : "";
+  const values = { email };
+  if (!email || !password) return { error: "اكتب الإيميل وكلمة السر.", values };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { error: errorMessage(error.code), values };
+  redirect("/app");
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
+}

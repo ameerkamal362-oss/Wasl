@@ -1,0 +1,114 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import type { FormState } from "@/app/(auth)/actions";
+import { LogoMark } from "@/components/Logo";
+
+type Mode = "signup" | "login";
+
+const inputCls =
+  "h-12 w-full rounded-xl border border-line bg-card px-4 text-base text-ink placeholder:text-muted/70 focus:border-brand";
+
+export function AuthForm({
+  mode,
+  action,
+}: {
+  mode: Mode;
+  action: (prev: FormState, form: FormData) => Promise<FormState>;
+}) {
+  const [state, formAction, pending] = useActionState(action, {});
+  const isSignup = mode === "signup";
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col items-center gap-2 text-center">
+        <LogoMark size={52} />
+        <h1 className="text-2xl font-bold">{isSignup ? "أنشئ حسابك المجاني" : "أهلاً فيك من جديد"}</h1>
+        <p className="text-sm text-muted">
+          {isSignup ? "دقيقة وحدة، وبعدها بتعمل رقمك السري." : "سجّل دخول عشان تكمل وصولاتك."}
+        </p>
+      </div>
+
+      <nav aria-label="نوع الدخول" className="grid grid-cols-2 rounded-2xl bg-surface p-1">
+        <Link
+          href="/signup"
+          aria-current={isSignup ? "page" : undefined}
+          className={`flex h-11 items-center justify-center rounded-xl text-sm ${
+            isSignup ? "bg-card font-semibold shadow-sm" : "text-muted"
+          }`}
+        >
+          حساب جديد
+        </Link>
+        <Link
+          href="/login"
+          aria-current={!isSignup ? "page" : undefined}
+          className={`flex h-11 items-center justify-center rounded-xl text-sm ${
+            !isSignup ? "bg-card font-semibold shadow-sm" : "text-muted"
+          }`}
+        >
+          دخول
+        </Link>
+      </nav>
+
+      <form action={formAction} className="flex flex-col gap-4" noValidate>
+        {isSignup && (
+          <label className="flex flex-col gap-1.5 text-sm text-muted">
+            الاسم
+            <input
+              name="full_name"
+              autoComplete="name"
+              required
+              minLength={2}
+              maxLength={60}
+              defaultValue={state.values?.full_name}
+              className={inputCls}
+              placeholder="مثلاً: عامر كمال"
+            />
+          </label>
+        )}
+        <label className="flex flex-col gap-1.5 text-sm text-muted">
+          الإيميل
+          <input
+            name="email"
+            type="email"
+            dir="ltr"
+            autoComplete="email"
+            inputMode="email"
+            required
+            defaultValue={state.values?.email}
+            className={`${inputCls} text-start`}
+            placeholder="name@example.com"
+          />
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm text-muted">
+          كلمة السر
+          <input
+            name="password"
+            type="password"
+            dir="ltr"
+            autoComplete={isSignup ? "new-password" : "current-password"}
+            required
+            minLength={isSignup ? 8 : undefined}
+            className={inputCls}
+          />
+          {isSignup && <span className="text-xs">8 أحرف على الأقل</span>}
+        </label>
+
+        {state.error && (
+          <p role="alert" className="rounded-xl bg-warn-bg px-4 py-3 text-sm text-warn-ink">
+            {state.error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={pending}
+          className="h-13 rounded-2xl bg-brand text-lg font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
+        >
+          {pending ? "لحظة..." : isSignup ? "إنشاء الحساب" : "دخول"}
+        </button>
+      </form>
+    </div>
+  );
+}
