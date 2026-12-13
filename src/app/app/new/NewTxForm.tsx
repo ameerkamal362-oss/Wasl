@@ -1,12 +1,15 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useCallback, useState, useTransition } from "react";
+import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
+import { QrScanner } from "@/components/QrScanner";
 import { amountWords, parseKD } from "@/lib/money";
-import { createTx, lookupPerson, type PersonResult } from "./actions";
+import { createTx, lookupByCode, lookupPerson, type PersonResult } from "./actions";
 
 type Kind = "cash" | "loan";
-type Found = Extract<PersonResult, { found: true }>;
+type Found = Pick<Extract<PersonResult, { found: true }>, "id" | "full_name" | "email" | "dealt_before">;
+export type RecentPerson = Found;
 
 const REASONS = {
   cash: ["إيجار", "أغراض", "خدمة", "حصتي من العشا"],
@@ -52,12 +55,22 @@ function Segmented<T extends string>({
 const input =
   "h-12 w-full rounded-xl border border-line bg-card px-4 text-base text-ink placeholder:text-muted/70 focus:border-brand";
 
-export function NewTxForm() {
+export function NewTxForm({
+  recent,
+  initialPerson,
+  initialError,
+}: {
+  recent: RecentPerson[];
+  initialPerson: Found | null;
+  initialError: string | null;
+}) {
   const [kind, setKind] = useState<Kind>("cash");
   const [direction, setDirection] = useState<"pay" | "receive">("pay");
   const [email, setEmail] = useState("");
-  const [person, setPerson] = useState<Found | null>(null);
-  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [person, setPerson] = useState<Found | null>(initialPerson);
+  const [lookupError, setLookupError] = useState<string | null>(initialError);
+  const [scanning, setScanning] = useState(false);
+  const [showEmail, setShowEmail] = useState(recent.length === 0);
   const [looking, startLookup] = useTransition();
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
@@ -65,6 +78,16 @@ export function NewTxForm() {
 
   const fils = parseKD(amount);
   const other = person?.full_name.split(" ")[0] ?? "الطرف الثاني";
+
+  const onCode = useCallback((code: string) => {
+    setScanning(false);
+    setLookupError(null);
+    startLookup(async () => {
+      const res = await lookupByCode(code);
+      if (res.found) setPerson(res);
+      else setLookupError(res.error);
+    });
+  }, []);
 
   function find() {
     setLookupError(null);
@@ -104,9 +127,9 @@ export function NewTxForm() {
       <Segmented name="direction" label="الاتجاه" value={direction} onChange={setDirection} options={dirOptions} />
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-sm text-muted">
-          {direction === "pay" ? "لمين؟" : "من مين؟"} (إيميله بوصل)
-        </label>
+        <p className="text-sm text-muted">
+          {direction === "pay" ? "لمين؟" : "من مين؟"}
+        </p>
         {person ? (
           <div className="flex flex-col gap-2 rounded-2xl border-2 border-brand bg-surface p-3">
             <div className="flex items-center gap-3">
@@ -133,32 +156,78 @@ export function NewTxForm() {
             <input type="hidden" name="counterparty" value={person.id} />
           </div>
         ) : (
-          <div className="flex gap-2">
-            <input
-              id="email"
-              type="email"
-              dir="ltr"
-              inputMode="email"
-              autoComplete="off"
-              placeholder="name@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  find();
-                }
-              }}
-              className={`${input} text-start`}
-            />
-            <button
-              type="button"
-              onClick={find}
-              disabled={looking || !email}
-              className="h-12 shrink-0 rounded-xl bg-ink px-5 font-semibold text-bg disabled:opacity-50"
-            >
-              {looking ? "..." : "بحث"}
-            </button>
+          <div className="flex flex-col gap-3">
+            {recent.length > 0 && (
+              <div className="flex gap-3 overflow-x-auto pb-1" role="list" aria-label="أشخاص تعاملت معهم">
+                {recent.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    role="listitem"
+                    onClick={() => {
+                      setLookupError(null);
+                      setPerson(r);
+                    }}
+                    className="flex w-16 shrink-0 flex-col items-center gap-1 rounded-2xl py-1 hover:bg-surface"
+                  >
+                    <Avatar id={r.id} name={r.full_name} size={48} />
+                    <span className="w-full truncate text-center text-xs">{r.full_name.split(" ")[0]}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setScanning(true)}
+                className="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand font-semibold text-brand-ink"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                </svg>
+                امسح كود
+              </button>
+              <Link
+                href="/app/me"
+                className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold"
+              >
+                اعرض كودي
+              </Link>
+            </div>
+            {showEmail ? (
+              <div className="flex gap-2">
+                <input
+                  id="email"
+                  type="email"
+                  dir="ltr"
+                  inputMode="email"
+                  autoComplete="off"
+                  placeholder="name@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      find();
+                    }
+                  }}
+                  className={`${input} text-start`}
+                />
+                <button
+                  type="button"
+                  onClick={find}
+                  disabled={looking || !email}
+                  className="h-12 shrink-0 rounded-xl bg-ink px-5 font-semibold text-bg disabled:opacity-50"
+                >
+                  {looking ? "..." : "بحث"}
+                </button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setShowEmail(true)} className="h-9 text-sm text-muted underline">
+                أو ابحث بالإيميل
+              </button>
+            )}
+            {scanning && <QrScanner onCode={onCode} onClose={() => setScanning(false)} />}
           </div>
         )}
         {lookupError && (

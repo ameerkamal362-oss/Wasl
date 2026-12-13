@@ -29,16 +29,19 @@ export async function updateSession(request: NextRequest) {
   const signedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
 
-  const redirectTo = (pathname: string) => {
+  const redirectTo = (pathname: string, next?: string) => {
     const url = request.nextUrl.clone();
     url.pathname = pathname;
-    url.search = "";
+    url.search = next ? `?next=${encodeURIComponent(next)}` : "";
     const redirect = NextResponse.redirect(url);
     response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
     return redirect;
   };
 
-  if (!signedIn && path.startsWith("/app")) return redirectTo("/login");
+  // Keep where they were going (e.g. a scanned QR link) through login.
+  if (!signedIn && path.startsWith("/app")) {
+    return redirectTo("/login", path + request.nextUrl.search);
+  }
   if (signedIn && AUTH_PAGES.includes(path)) return redirectTo("/app");
 
   return response;

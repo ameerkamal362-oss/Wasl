@@ -13,9 +13,11 @@ const inputCls =
 export function AuthForm({
   mode,
   action,
+  next,
 }: {
   mode: Mode;
   action: (prev: FormState, form: FormData) => Promise<FormState>;
+  next?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const isSignup = mode === "signup";
@@ -52,6 +54,7 @@ export function AuthForm({
       </nav>
 
       <form action={formAction} className="flex flex-col gap-4" noValidate>
+        {next && <input type="hidden" name="next" value={next} />}
         {isSignup && (
           <label className="flex flex-col gap-1.5 text-sm text-muted">
             الاسم

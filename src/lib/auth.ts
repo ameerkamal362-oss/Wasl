@@ -3,7 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-export type CurrentUser = { id: string; email: string; fullName: string };
+export type CurrentUser = { id: string; email: string; fullName: string; publicCode: string };
 
 /** Data access layer: verified user for this request, or redirect to /login. */
 export const requireUser = cache(async (): Promise<CurrentUser> => {
@@ -14,12 +14,17 @@ export const requireUser = cache(async (): Promise<CurrentUser> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, email, full_name")
+    .select("id, email, full_name, public_code")
     .eq("id", userId)
     .single();
   if (!profile) redirect("/login");
 
-  return { id: profile.id, email: profile.email, fullName: profile.full_name };
+  return {
+    id: profile.id,
+    email: profile.email,
+    fullName: profile.full_name,
+    publicCode: profile.public_code,
+  };
 });
 
 export type PinStatus = { has_pin: boolean; locked_until?: string | null; remaining?: number };

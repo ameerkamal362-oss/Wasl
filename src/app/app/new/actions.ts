@@ -28,6 +28,16 @@ export async function lookupPerson(email: string): Promise<PersonResult> {
   return res;
 }
 
+export async function lookupByCode(code: string): Promise<PersonResult> {
+  if (!/^[0-9a-f]{12}$/.test(code)) return { found: false, error: "الكود مش صحيح." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("lookup_by_code", { p_code: code });
+  if (error) return { found: false, error: errorMessage(null) };
+  const res = data as PersonResult | { found: false };
+  if (!res.found) return { found: false, error: "ما لقينا صاحب هالكود (أو هاد كودك إنت)." };
+  return res;
+}
+
 export type CreateState = { error?: string } | undefined;
 
 export async function createTx(_prev: CreateState, form: FormData): Promise<CreateState> {

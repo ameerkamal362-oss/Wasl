@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { signOut } from "@/app/(auth)/actions";
 import { Avatar } from "@/components/Avatar";
@@ -20,6 +21,13 @@ export default async function AccountPage() {
           </span>
         </span>
       </div>
+      <Link
+        href="/app/me"
+        className="flex h-14 items-center justify-between rounded-2xl border border-line px-4 hover:bg-surface"
+      >
+        <span className="font-semibold">كودي الشخصي (QR)</span>
+        <span className="text-sm text-muted">صاحبك بيصوّره بدل ما يكتب إيميلك</span>
+      </Link>
       <div className="flex items-center justify-between rounded-2xl border border-line p-4">
         <span>الوضع الغامق</span>
         <ThemeToggle />

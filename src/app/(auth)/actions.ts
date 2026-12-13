@@ -50,7 +50,12 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: errorMessage(error.code), values };
-  redirect("/app");
+  redirect(safeNext(field(form, "next")));
+}
+
+/** Only same-site paths inside the app, never "//evil.com". */
+function safeNext(next: string) {
+  return /^\/app(\/[\w\-/]*)?(\?[\w=&\-]*)?$/.test(next) ? next : "/app";
 }
 
 export async function signOut() {
