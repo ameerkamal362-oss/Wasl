@@ -18,6 +18,11 @@
   --ok-ink: #166534;
   --warn-bg: #fff4f1;
   --warn-ink: #9a3412;
+  --dispute-bg: #fff7ed;
+  --dispute-ink: #c2410c;
+  --dispute-line: #f97316;
+  --plus: #15803d;
+  --minus: #c2410c;
 }
 
 [data-theme="dark"] {
@@ -34,6 +39,11 @@
   --ok-ink: #86efac;
   --warn-bg: #3a1d16;
   --warn-ink: #fdba9f;
+  --dispute-bg: #3b2411;
+  --dispute-ink: #fdba74;
+  --dispute-line: #fb923c;
+  --plus: #4ade80;
+  --minus: #fdba74;
 }
 
 @theme inline {
@@ -50,6 +60,11 @@
   --color-ok-ink: var(--ok-ink);
   --color-warn-bg: var(--warn-bg);
   --color-warn-ink: var(--warn-ink);
+  --color-dispute-bg: var(--dispute-bg);
+  --color-dispute-ink: var(--dispute-ink);
+  --color-dispute-line: var(--dispute-line);
+  --color-plus: var(--plus);
+  --color-minus: var(--minus);
   --font-sans: var(--font-readex), system-ui, sans-serif;
 }
 
@@ -76,3 +91,16 @@ body {
     animation: none !important;
   }
 }
+
+/* Success: the shield fills and the check draws itself. */
+@keyframes wasl-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes wasl-draw {
+  from { stroke-dashoffset: 40; }
+  to { stroke-dashoffset: 0; }
+}
+.wasl-pop { animation: wasl-pop 420ms ease-out both; }
+.wasl-draw { stroke-dasharray: 40; animation: wasl-draw 500ms 250ms ease-out both; }

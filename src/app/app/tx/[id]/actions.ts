@@ -1,0 +1,67 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { errorMessage } from "@/lib/errors";
+
+export type ActionResult = { ok: boolean; status?: string; error?: string };
+
+type Rpc = { ok: boolean; status?: string; error?: string; remaining?: number; locked_until?: string };
+
+function result(data: unknown, error: unknown): ActionResult {
+  if (error || !data) return { ok: false, error: errorMessage(null) };
+  const r = data as Rpc;
+  if (r.ok) return { ok: true, status: r.status };
+  let msg = errorMessage(r.error);
+  if (r.error === "wrong_pin" && typeof r.remaining === "number") {
+    msg = `الرقم السري غلط. باقي ${r.remaining} ${r.remaining === 1 ? "محاولة" : "محاولات"}.`;
+  }
+  return { ok: false, error: msg };
+}
+
+const validPin = (pin: string) => /^\d{4,6}$/.test(pin);
+const validId = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
+
+export async function confirmTx(id: string, amountFils: number, pin: string): Promise<ActionResult> {
+  if (!validId(id) || !validPin(pin)) return { ok: false, error: errorMessage("pin_format") };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("confirm_transaction", {
+    p_id: id,
+    p_amount_fils: amountFils,
+    p_pin: pin,
+  });
+  revalidatePath("/app", "layout");
+  return result(data, error);
+}
+
+export async function rejectTx(id: string, reason: string, pin: string): Promise<ActionResult> {
+  if (!validId(id) || !validPin(pin)) return { ok: false, error: errorMessage("pin_format") };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("reject_transaction", {
+    p_id: id,
+    p_reason: reason.trim(),
+    p_pin: pin,
+  });
+  revalidatePath("/app", "layout");
+  return result(data, error);
+}
+
+export async function cancelTx(id: string, pin: string): Promise<ActionResult> {
+  if (!validId(id) || !validPin(pin)) return { ok: false, error: errorMessage("pin_format") };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("cancel_transaction", { p_id: id, p_pin: pin });
+  revalidatePath("/app", "layout");
+  return result(data, error);
+}
+
+export async function objectTx(id: string, reason: string, pin: string): Promise<ActionResult> {
+  if (!validId(id) || !validPin(pin)) return { ok: false, error: errorMessage("pin_format") };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("object_transaction", {
+    p_id: id,
+    p_reason: reason.trim(),
+    p_pin: pin,
+  });
+  revalidatePath("/app", "layout");
+  return result(data, error);
+}

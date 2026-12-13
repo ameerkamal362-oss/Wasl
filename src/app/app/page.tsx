@@ -1,20 +1,131 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getPinStatus, requireUser } from "@/lib/auth";
+import { balances, counterpart, listMyTx, myTurn } from "@/lib/tx";
+import { formatKD } from "@/lib/money";
+import { firstName } from "@/lib/format";
+import { Avatar } from "@/components/Avatar";
+import { TxRow } from "@/components/TxRow";
+import { LiveRefresh } from "@/components/LiveRefresh";
 
 export const metadata: Metadata = { title: "الرئيسية" };
+
+const TURN_TEXT = {
+  payer_hand_over: (n: string) => `بتسلّم ${n}؟ اكبس «سلّمت» وقت التسليم`,
+  receiver_confirm: (n: string) => `${n} بيسلّمك كاش`,
+  dispute_receiver: (n: string) => `نزاع مع ${n}: بتقدر تأكد الاستلام`,
+  dispute_payer: (n: string) => `نزاع مع ${n}: رجعتلك الفلوس؟`,
+};
 
 export default async function AppHome() {
   const [user, pin] = await Promise.all([requireUser(), getPinStatus()]);
   if (!pin.has_pin) redirect("/app/pin");
 
+  const txs = await listMyTx();
+  const { owedToMe, iOwe } = balances(txs, user.id);
+  const net = owedToMe - iOwe;
+  const todo = txs.filter((t) => myTurn(t, user.id));
+  const recent = txs.filter((t) => !myTurn(t, user.id)).slice(0, 8);
+
   return (
-    <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">مرحبا {user.fullName.split(" ")[0]} 👋</h1>
-      <div className="rounded-3xl bg-brand p-6 text-brand-ink">
-        <p className="text-sm opacity-85">حسابك جاهز ورقمك السري مفعّل</p>
-        <p className="mt-1 text-2xl font-bold">قريباً هون: معاملاتك ووصولاتك</p>
-      </div>
-    </section>
+    <div className="flex flex-col gap-6">
+      <LiveRefresh />
+      <h1 className="text-2xl font-bold">مرحبا {firstName(user.fullName)} 👋</h1>
+
+      <section aria-label="ملخص السلف" className="grid gap-3 md:grid-cols-3">
+        <div className="rounded-3xl bg-brand p-5 text-brand-ink md:col-span-1">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-1">
+            <div>
+              <p className="text-sm opacity-85">لك عند الناس</p>
+              <p className="text-2xl font-bold" dir="ltr">
+                {formatKD(owedToMe)} <small className="text-sm">د.ك</small>
+              </p>
+            </div>
+            <div>
+              <p className="text-sm opacity-85">عليك للناس</p>
+              <p className="text-2xl font-bold" dir="ltr">
+                {formatKD(iOwe)} <small className="text-sm">د.ك</small>
+              </p>
+            </div>
+          </div>
+          <p className="mt-4 rounded-xl bg-white/15 px-3 py-2 text-sm">
+            الصافي: <b dir="ltr">{net > 0 ? "+" : ""}{formatKD(net)}</b> د.ك{" "}
+            {net > 0 ? "لصالحك" : net < 0 ? "عليك" : ""}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3 md:col-span-2">
+          {todo.length === 0 ? (
+            <div className="flex flex-1 flex-col justify-center gap-3 rounded-3xl border border-line p-5">
+              <p className="font-semibold">ما في طلبات بانتظارك ✓</p>
+              <p className="text-sm text-muted">
+                بدك تدفع أو تستلم كاش، أو تسلّف حدا؟ اعمل معاملة جديدة وخلّي الطرف الثاني يأكد.
+              </p>
+              <Link
+                href="/app/new"
+                className="flex h-12 w-fit items-center rounded-2xl bg-brand px-5 font-semibold text-brand-ink hover:opacity-90"
+              >
+                + معاملة جديدة
+              </Link>
+            </div>
+          ) : (
+            todo.slice(0, 3).map((t) => {
+              const other = counterpart(t, user.id);
+              const turn = myTurn(t, user.id)!;
+              const dispute = turn.startsWith("dispute");
+              return (
+                <Link
+                  key={t.id}
+                  href={`/app/tx/${t.id}`}
+                  className={`flex items-center gap-3 rounded-3xl border-2 p-4 ${dispute ? "border-dispute-line bg-dispute-bg" : "border-brand bg-surface"}`}
+                >
+                  <Avatar id={other.id} name={other.full_name} />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-xs font-semibold text-brand">
+                      {dispute ? "⚠ متنازع عليها" : "بانتظارك"}
+                    </span>
+                    <span className="truncate font-semibold">
+                      {TURN_TEXT[turn](firstName(other.full_name))}
+                    </span>
+                    <span className="truncate text-sm text-muted">{t.reason}</span>
+                  </span>
+                  <span className="text-lg font-bold" dir="ltr">
+                    {formatKD(t.amount_fils)}
+                  </span>
+                </Link>
+              );
+            })
+          )}
+          {todo.length > 3 && (
+            <Link href="/app/requests" className="text-sm font-semibold text-brand">
+              كل الطلبات ({todo.length})
+            </Link>
+          )}
+        </div>
+      </section>
+
+      <section aria-labelledby="recent" className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <h2 id="recent" className="text-lg font-bold">آخر المعاملات</h2>
+          {recent.length > 0 && (
+            <Link href="/app/requests" className="text-sm font-semibold text-brand">
+              عرض الكل
+            </Link>
+          )}
+        </div>
+        {recent.length === 0 ? (
+          <p className="rounded-2xl bg-surface p-5 text-center text-sm text-muted">
+            لسا ما في معاملات. أول وصل إلك رح يطلع هون.
+          </p>
+        ) : (
+          <div className="flex flex-col">
+            {recent.map((t) => (
+              <TxRow key={t.id} tx={t} me={user.id} />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
   );
 }

@@ -20,7 +20,7 @@ npm run dev
 - [x] Brand, design and landing page
 - [x] Supabase tables, RLS and login
 - [x] PIN (bcrypt, lock after 5 wrong tries)
-- [ ] Cash transactions + two-sided confirmation + receipt
+- [x] Cash transactions + two-sided confirmation + receipt, disputes, 24h objections, public verify page
 - [ ] Loans with confirmed repayments and remaining balance
 
 > وصل سجل بين طرفين، مش عقد قانوني. Wasl is a record between two parties, not a legal contract.

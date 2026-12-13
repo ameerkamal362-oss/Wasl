@@ -1,40 +1,35 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AppNav } from "@/components/AppNav";
+import { Avatar } from "@/components/Avatar";
 import { requireUser } from "@/lib/auth";
-import { signOut } from "@/app/(auth)/actions";
+import { listMyTx, myTurn } from "@/lib/tx";
 
 export default async function AppLayout({ children }: LayoutProps<"/app">) {
   const user = await requireUser();
-  const initial = user.fullName.trim().charAt(0);
+  const txs = await listMyTx();
+  const pending = txs.filter((t) => myTurn(t, user.id)).length;
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <header className="border-b border-line">
+      <header className="sticky top-0 z-10 border-b border-line bg-bg/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           <Link href="/app" aria-label="وصل، الرئيسية">
             <Logo size={32} />
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <span
-              title={user.email}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-surface font-semibold text-brand"
-            >
-              {initial}
-            </span>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="h-11 rounded-xl px-3 text-sm text-muted hover:bg-surface hover:text-ink"
-              >
-                خروج
-              </button>
-            </form>
+            <Link href="/app/account" aria-label="حسابي" title={user.email}>
+              <Avatar id={user.id} name={user.fullName} size={40} />
+            </Link>
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+      <div className="mx-auto flex w-full max-w-6xl flex-1 gap-8 px-4 pt-6 pb-28 md:pb-10">
+        <AppNav pending={pending} />
+        <main className="min-w-0 flex-1">{children}</main>
+      </div>
     </div>
   );
 }

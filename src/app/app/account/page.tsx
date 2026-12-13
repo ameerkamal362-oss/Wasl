@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { requireUser } from "@/lib/auth";
+import { signOut } from "@/app/(auth)/actions";
+import { Avatar } from "@/components/Avatar";
+import { ThemeToggle } from "@/components/ThemeToggle";
+
+export const metadata: Metadata = { title: "حسابي" };
+
+export default async function AccountPage() {
+  const user = await requireUser();
+  return (
+    <div className="mx-auto flex max-w-lg flex-col gap-5">
+      <h1 className="text-2xl font-bold">حسابي</h1>
+      <div className="flex items-center gap-4 rounded-3xl bg-surface p-5">
+        <Avatar id={user.id} name={user.fullName} size={56} />
+        <span className="flex min-w-0 flex-col">
+          <span className="text-lg font-bold">{user.fullName}</span>
+          <span dir="ltr" className="truncate text-start text-sm text-muted">
+            {user.email}
+          </span>
+        </span>
+      </div>
+      <div className="flex items-center justify-between rounded-2xl border border-line p-4">
+        <span>الوضع الغامق</span>
+        <ThemeToggle />
+      </div>
+      <div className="rounded-2xl border border-line p-4 text-sm leading-7 text-muted">
+        <b className="text-ink">رقمك السري مفعّل.</b> ما تعطيه لحدا. وصل ما رح يطلبه منك أبداً، لا برسالة
+        ولا باتصال. بعد 5 محاولات غلط بينقفل التأكيد 15 دقيقة.
+      </div>
+      <form action={signOut}>
+        <button
+          type="submit"
+          className="h-12 w-full rounded-2xl border border-line font-semibold text-warn-ink hover:bg-warn-bg"
+        >
+          تسجيل الخروج
+        </button>
+      </form>
+      <p className="text-center text-xs text-muted">وصل سجل بين طرفين، مش عقد قانوني.</p>
+    </div>
+  );
+}
