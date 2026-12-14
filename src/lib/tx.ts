@@ -40,7 +40,22 @@ export type TxEvent = {
   created_at: string;
 };
 
-export type Objection = { id: number; user_id: string; reason: string; created_at: string };
+export type ObjectionReply = { objection_id: number; user_id: string; reply: string; created_at: string };
+export type Objection = {
+  id: number;
+  user_id: string;
+  reason: string;
+  created_at: string;
+  reply: ObjectionReply | null;
+};
+export type TrustStats = { confirmed: number; objections: number };
+
+/** Receipts this person confirmed and objections they made; null if not visible to me. */
+export async function getTrustStats(userId: string): Promise<TrustStats | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("trust_stats", { p_user: userId });
+  return (data as TrustStats | null) ?? null;
+}
 
 const SELECT =
   "*, payer:profiles!transactions_payer_id_fkey(id, full_name, email), receiver:profiles!transactions_receiver_id_fkey(id, full_name, email)";
@@ -94,10 +109,19 @@ export const getTx = cache(async (id: string) => {
       .order("created_at"),
   ]);
   if (!tx.data) return null;
+  const rows = (objections.data ?? []) as Omit<Objection, "reply">[];
+  let replies: ObjectionReply[] = [];
+  if (rows.length) {
+    const { data } = await supabase
+      .from("objection_replies")
+      .select("objection_id, user_id, reply, created_at")
+      .in("objection_id", rows.map((o) => o.id));
+    replies = (data ?? []) as ObjectionReply[];
+  }
   return {
     tx: tx.data as unknown as Tx,
     events: (events.data ?? []) as TxEvent[],
-    objections: (objections.data ?? []) as Objection[],
+    objections: rows.map((o) => ({ ...o, reply: replies.find((r) => r.objection_id === o.id) ?? null })),
   };
 });
 

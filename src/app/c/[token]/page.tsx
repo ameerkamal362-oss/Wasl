@@ -7,6 +7,8 @@ import { Avatar } from "@/components/Avatar";
 import { GoogleButton, googleEnabled } from "@/components/GoogleButton";
 import { amountWords, formatKD } from "@/lib/money";
 import { firstName, fmtDate } from "@/lib/format";
+import { getTrustStats } from "@/lib/tx";
+import { TrustLine } from "@/components/TrustLine";
 import { ClaimButton } from "./ClaimButton";
 import { DeclineClaim } from "./DeclineClaim";
 import { GuestStart } from "./GuestStart";
@@ -141,6 +143,7 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
   if (d.status === "expired") return <Problem text="الكود خلص وقته (3 دقايق). اطلب كود جديد." />;
 
   const name = firstName(d.creator.full_name);
+  const stats = await getTrustStats(d.creator.id);
   const iReceive = d.creator_pays;
   const headline =
     d.kind === "loan"
@@ -175,6 +178,8 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
         </span>
         <span className="text-xs text-muted">عضو من {fmtDate(d.creator.member_since)}</span>
       </div>
+
+      <TrustLine stats={stats} name={name} />
 
       {!d.dealt_before && (
         <p className="rounded-2xl bg-warn-bg p-3 text-sm text-warn-ink">

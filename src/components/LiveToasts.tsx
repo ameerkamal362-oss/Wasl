@@ -23,6 +23,7 @@ const EVENT_TEXT: Record<string, { text: string; tone: Toast["tone"] }> = {
   disputed: { text: "رفض بعد «سلّمت»، صارت متنازع عليها", tone: "warn" },
   cancelled: { text: "ألغى المعاملة", tone: "warn" },
   objection: { text: "اعترض على الوصل", tone: "warn" },
+  objection_reply: { text: "رد على الاعتراض", tone: "ok" },
 };
 
 export function LiveToasts({ me }: { me: string }) {

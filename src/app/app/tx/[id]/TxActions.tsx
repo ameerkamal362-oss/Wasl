@@ -7,9 +7,9 @@ import { SuccessShield } from "@/components/SuccessShield";
 import { formatKD } from "@/lib/money";
 import type { MyTurn } from "@/lib/tx";
 import { CANCEL_REASONS } from "@/lib/claim";
-import { cancelTx, confirmTx, objectTx, rejectTx, type ActionResult } from "./actions";
+import { cancelTx, confirmTx, objectTx, rejectTx, replyObjection, type ActionResult } from "./actions";
 
-type Op = "confirm" | "reject" | "cancel" | "object";
+type Op = "confirm" | "reject" | "cancel" | "object" | "reply";
 
 type Props = {
   id: string;
@@ -18,7 +18,9 @@ type Props = {
   otherName: string;
   canCancel: boolean;
   canObject: boolean;
-  objectHoursLeft: number;
+  objectMinutesLeft: number;
+  /** An objection by the other side that I haven't answered yet. */
+  replyTo: number | null;
 };
 
 const OP_TITLE: Record<Op, string> = {
@@ -26,6 +28,7 @@ const OP_TITLE: Record<Op, string> = {
   reject: "ليش بترفض؟",
   cancel: "إلغاء المعاملة",
   object: "اعتراض على الوصل",
+  reply: "ردّك على الاعتراض",
 };
 
 export function TxActions(p: Props) {
@@ -41,7 +44,7 @@ export function TxActions(p: Props) {
   const [done, setDone] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const needsReason = op === "reject" || op === "object";
+  const needsReason = op === "reject" || op === "object" || op === "reply";
 
   const confirmLabel =
     p.turn === "payer_hand_over"
@@ -61,7 +64,9 @@ export function TxActions(p: Props) {
           ? p.turn === "dispute_payer"
             ? "استرجعت الفلوس"
             : "إلغاء المعاملة"
-          : "إرسال الاعتراض";
+          : op === "reply"
+            ? "إرسال الرد"
+            : "إرسال الاعتراض";
 
   function choose(next: Op | null) {
     setOp(next);
@@ -78,6 +83,7 @@ export function TxActions(p: Props) {
       if (op === "confirm") res = await confirmTx(p.id, p.amountFils, pin);
       else if (op === "reject") res = await rejectTx(p.id, reason, pin);
       else if (op === "cancel") res = await cancelTx(p.id, pin, p.turn === "dispute_payer" ? "" : reason);
+      else if (op === "reply" && p.replyTo !== null) res = await replyObjection(p.id, p.replyTo, reason, pin);
       else res = await objectTx(p.id, reason, pin);
       setPin("");
       if (!res.ok) {
@@ -91,7 +97,9 @@ export function TxActions(p: Props) {
           : op === "confirm"
             ? `تمام. هلأ ${p.otherName} بيكبس «استلمت»`
             : op === "object"
-              ? "انضاف اعتراضك على الوصل"
+              ? `انضاف اعتراضك. ${p.otherName} رح يشوفه ويقدر يرد`
+              : op === "reply"
+                ? `انضاف ردّك. ${p.otherName} رح يشوفه`
               : op === "cancel"
                 ? `انلغت. ${p.otherName} رح يشوفها عنده`
                 : op === "reject"
@@ -118,7 +126,8 @@ export function TxActions(p: Props) {
     if (p.turn === "dispute_receiver") buttons.push({ op: "confirm", label: `عدّيتها غلط، ${confirmLabel}`, style: "primary" });
     if (p.turn === "dispute_payer") buttons.push({ op: "cancel", label: "استرجعت الفلوس ← تنلغي", style: "soft" });
     if (p.canCancel && p.turn !== "dispute_payer") buttons.push({ op: "cancel", label: "إلغاء الطلب", style: "soft" });
-    if (p.canObject) buttons.push({ op: "object", label: `اعتراض (باقي ${p.objectHoursLeft} ساعة)`, style: "warn" });
+    if (p.replyTo !== null) buttons.push({ op: "reply", label: `رد على اعتراض ${p.otherName}`, style: "primary" });
+    if (p.canObject) buttons.push({ op: "object", label: `اعتراض (باقي ${p.objectMinutesLeft} دقيقة)`, style: "warn" });
     if (primary) buttons.unshift({ op: primary, label: confirmLabel, style: "primary" });
     if (!buttons.length) return null;
     return (
@@ -146,13 +155,24 @@ export function TxActions(p: Props) {
   return (
     <div className="flex flex-col items-center gap-4">
       {OP_TITLE[op] && <p className="text-lg font-bold">{OP_TITLE[op]}</p>}
+      {op === "object" && (
+        <p className="max-w-xs text-center text-sm text-muted">
+          الوصل بيضل مؤكد ومحسوب. اعتراضك بيظهر للطرفين، {p.otherName} بيقدر يرد عليه، وبينحسب بسجلك.
+        </p>
+      )}
       {needsReason && (
         <textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           maxLength={200}
           rows={2}
-          placeholder={op === "reject" ? "مثلاً: ناقصين 5 دنانير" : "شو المشكلة بالوصل؟"}
+          placeholder={
+            op === "reject"
+              ? "مثلاً: ناقصين 5 دنانير"
+              : op === "reply"
+                ? "مثلاً: عدّينا الفلوس قدام بعض"
+                : "شو المشكلة بالوصل؟"
+          }
           aria-label="السبب"
           className="w-full max-w-xs rounded-xl border border-line bg-card p-3 text-base focus:border-brand"
         />

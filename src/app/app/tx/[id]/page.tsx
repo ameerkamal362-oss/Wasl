@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getPinStatus, requireUser } from "@/lib/auth";
-import { counterpart, getTx, myTurn, type Tx } from "@/lib/tx";
+import { counterpart, getTrustStats, getTx, myTurn, type Tx } from "@/lib/tx";
 import { amountWords, formatKD } from "@/lib/money";
 import { firstName, fmtDateTime, fmtTime, hoursSince, receiptNo } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -11,6 +11,7 @@ import { ShareReceipt } from "@/components/ShareReceipt";
 import { KIND_LABEL } from "@/components/TxRow";
 import { TxActions } from "./TxActions";
 import { EmailOrGuest } from "@/components/GuestBadge";
+import { TrustLine } from "@/components/TrustLine";
 
 export const metadata: Metadata = { title: "المعاملة" };
 
@@ -24,6 +25,7 @@ const EVENT_LABEL: Record<string, string> = {
   dispute_resolved: "أكّد الاستلام وانحل النزاع",
   cancelled: "ألغى المعاملة",
   objection: "اعترض",
+  objection_reply: "رد على الاعتراض",
 };
 
 function Steps({ tx }: { tx: Tx }) {
@@ -74,6 +76,7 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
   const otherFirst = firstName(other.full_name);
   const turn = myTurn(tx, me);
   const nameOf = (uid: string) => (uid === me ? "إنت" : firstName(other.full_name));
+  const stats = await getTrustStats(other.id);
 
   const headline =
     tx.kind === "loan"
@@ -85,8 +88,10 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
         : `${otherFirst} بيسلّمك كاش`;
 
   const hoursSinceConfirm = tx.confirmed_at ? hoursSince(tx.confirmed_at) : Infinity;
+  // One hour to object; after that the receipt is final.
   const canObject =
-    tx.status === "confirmed" && hoursSinceConfirm < 24 && !objections.some((o) => o.user_id === me);
+    tx.status === "confirmed" && hoursSinceConfirm < 1 && !objections.some((o) => o.user_id === me);
+  const replyTo = objections.find((o) => o.user_id !== me && !o.reply)?.id ?? null;
   // Before "سلّمت" either side can back out; after it only the payer can.
   const canCancel = tx.status === "pending" && (!tx.payer_confirmed_at || iPay);
 
@@ -137,6 +142,8 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
         </span>
         {tx.due_date && <span className="text-sm text-muted">موعد السداد: {tx.due_date}</span>}
       </section>
+
+      {tx.status === "pending" && <TrustLine stats={stats} name={otherFirst} />}
 
       {/* What's happening now */}
       {tx.status === "pending" && turn === null && (
@@ -219,8 +226,13 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
             <p key={o.id} className="rounded-2xl bg-warn-bg p-3 text-sm text-warn-ink">
               ⚠ <b>{nameOf(o.user_id)}</b> اعترض: «{o.reason}» · {fmtDateTime(o.created_at)}
               <span className="block text-xs opacity-80">
-                الوصل بيضل مؤكد. الاعتراض ملاحظة ظاهرة للطرفين.
+                الوصل بيضل مؤكد. الاعتراض ملاحظة ظاهرة للطرفين، وصاحبها أكّد الوصل برقمه السري قبلها.
               </span>
+              {o.reply && (
+                <span className="mt-2 block rounded-xl bg-card p-2 text-ink">
+                  ↩ <b>{nameOf(o.reply.user_id)}</b> رد: «{o.reply.reply}» · {fmtDateTime(o.reply.created_at)}
+                </span>
+              )}
             </p>
           ))}
           <ShareReceipt code={tx.verify_code} number={receiptNo(tx.receipt_seq, tx.created_at)} />
@@ -238,7 +250,8 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
         otherName={otherFirst}
         canCancel={canCancel}
         canObject={canObject}
-        objectHoursLeft={Math.max(1, Math.ceil(24 - hoursSinceConfirm))}
+        objectMinutesLeft={Math.max(1, Math.ceil((1 - hoursSinceConfirm) * 60))}
+        replyTo={replyTo}
       />
 
       <details className="rounded-2xl border border-line p-4 text-sm">

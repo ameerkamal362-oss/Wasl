@@ -58,6 +58,20 @@ export async function cancelTx(id: string, pin: string, reason = ""): Promise<Ac
   return result(data, error);
 }
 
+export async function replyObjection(txId: string, objectionId: number, reply: string, pin: string): Promise<ActionResult> {
+  if (!validId(txId) || !Number.isSafeInteger(objectionId) || !validPin(pin)) {
+    return { ok: false, error: errorMessage("pin_format") };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("reply_objection", {
+    p_objection: objectionId,
+    p_reply: reply.trim(),
+    p_pin: pin,
+  });
+  revalidatePath("/app", "layout");
+  return result(data, error);
+}
+
 export async function objectTx(id: string, reason: string, pin: string): Promise<ActionResult> {
   if (!validId(id) || !validPin(pin)) return { ok: false, error: errorMessage("pin_format") };
   const supabase = await createClient();
