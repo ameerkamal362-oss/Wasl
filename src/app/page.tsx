@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo, LogoMark } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { FlowDemo } from "@/components/FlowDemo";
 
 const steps = [
   {
@@ -17,12 +18,6 @@ const steps = [
   },
 ];
 
-const uses = [
-  { title: "إيجار بالكاش", body: "كل شهر بوصل مؤكد، ونهاية «دفعتلك الشهر الماضي»." },
-  { title: "سلفة لصاحبك", body: "كل دفعة سداد مؤكدة، والمتبقي واضح للاثنين." },
-  { title: "بيع وشراء مستعمل", body: "استلمت ثمن الغرض؟ وصل بثواني بدون ورق." },
-  { title: "خدمات ودروس خصوصية", body: "سجل نظيف لكل كاش استلمته أو دفعته." },
-];
 
 const protections = [
   "رقم سري (PIN) لكل شخص، منفصل عن كلمة السر",
@@ -65,15 +60,15 @@ function ReceiptPreview() {
       </div>
       <div className="mt-4 rounded-2xl bg-card p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm text-muted">دفعة كاش · إيجار ديسمبر</span>
+          <span className="text-sm text-muted">دفعة كاش · حصتي من الكشتة</span>
           <span className="rounded-full bg-ok-bg px-2.5 py-1 text-xs font-medium text-ok-ink">
             أكّدها الطرفين
           </span>
         </div>
         <p className="mt-1 text-3xl font-bold">
-          250.000 <span className="text-base font-medium">د.ك</span>
+          25.000 <span className="text-base font-medium">د.ك</span>
         </p>
-        <p className="mt-1 text-sm text-muted">مئتان وخمسون ديناراً كويتياً</p>
+        <p className="mt-1 text-sm text-muted">خمسة وعشرون ديناراً</p>
         <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3 text-xs">
           <div>
             <dt className="text-muted">رقم الوصل</dt>
@@ -115,7 +110,7 @@ export default function Home() {
           </Link>
           <nav aria-label="أقسام الصفحة" className="hidden gap-6 text-sm md:flex">
             <a href="#how" className="hover:text-brand">كيف بيشتغل</a>
-            <a href="#uses" className="hover:text-brand">لمين</a>
+            <a href="#demo" className="hover:text-brand">شوف العرض</a>
             <a href="#security" className="hover:text-brand">الأمان</a>
           </nav>
           <div className="flex items-center gap-2">
@@ -137,7 +132,7 @@ export default function Home() {
               كل كاش <span className="text-brand">بوصل</span>
             </h1>
             <p className="max-w-xl text-lg leading-8 text-muted">
-              وصل رقمي مؤكد لكل كاش بينك وبين الناس: دفعات، سلف وإيجار. الطرفين بيأكدوا
+              وصل رقمي مؤكد لكل كاش بينك وبين الناس: دفعات وسلف. الطرفين بيأكدوا
               بالرقم السري لحظة التسليم، والوصل ما بينعدل ولا بينمسح.
             </p>
             <div className="flex flex-wrap gap-3">
@@ -177,16 +172,12 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="uses" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14">
-          <h2 className="text-3xl font-bold">لكل فلوس بتنتقل بالإيد</h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {uses.map((u) => (
-              <li key={u.title} className="rounded-2xl border border-line p-5">
-                <h3 className="font-semibold">{u.title}</h3>
-                <p className="mt-1 text-sm leading-6 text-muted">{u.body}</p>
-              </li>
-            ))}
-          </ul>
+        <section id="demo" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14">
+          <div className="mb-10 flex flex-col items-center gap-2 text-center">
+            <h2 className="text-3xl font-bold">شوف وصل وهو شغال</h2>
+            <p className="text-muted">من الكود للوصل المؤكد بأقل من دقيقة، كل واحد على تلفونه.</p>
+          </div>
+          <FlowDemo />
         </section>
 
         <section id="security" className="scroll-mt-20 bg-surface">

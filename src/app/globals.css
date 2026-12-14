@@ -104,3 +104,19 @@ body {
 }
 .wasl-pop { animation: wasl-pop 420ms ease-out both; }
 .wasl-draw { stroke-dasharray: 40; animation: wasl-draw 500ms 250ms ease-out both; }
+
+/* Landing demo */
+@keyframes wasl-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wasl-dot {
+  to { background: var(--brand); }
+}
+@keyframes wasl-scan {
+  0%, 100% { top: 12%; }
+  50% { top: 85%; }
+}
+.wasl-fade { animation: wasl-fade 350ms ease-out both; }
+.wasl-dot { animation: wasl-dot 1ms linear forwards; }
+.wasl-scan { animation: wasl-scan 1.6s ease-in-out infinite; }

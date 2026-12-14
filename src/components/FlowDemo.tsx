@@ -1,0 +1,319 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { LogoMark } from "@/components/Logo";
+
+/**
+ * Landing demo: two phones play the whole Wasl flow on a loop.
+ * Pauses on hover/focus, can be stepped by hand, and never auto-plays
+ * when the visitor prefers reduced motion.
+ */
+
+const STEPS = [
+  { title: "عامر بيكتب المبلغ", body: "20 دينار، حصته من الكشتة. وبيكبس «اعرض QR»." },
+  { title: "أحمد بيصوّر الكود", body: "بكاميرا موبايله العادية، وبيدخل حسابه." },
+  { title: "عامر بيكبس «سلّمت»", body: "برقمه السري، وهو بيعطي أحمد الكاش." },
+  { title: "أحمد بيعدّ وبيأكد", body: "الفلوس بإيده، بيكبس «استلمت» برقمه هو." },
+  { title: "وصل مؤكد للاثنين", body: "برقم فريد ووقت، ما بينعدل ولا بينمسح." },
+] as const;
+
+const STEP_MS = 3200;
+
+export function FlowDemo() {
+  const [step, setStep] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  // Only play while the demo is on screen.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (paused || reduced || !visible) return;
+    const t = setTimeout(() => setStep((s) => (s + 1) % STEPS.length), step === 4 ? STEP_MS + 1200 : STEP_MS);
+    return () => clearTimeout(t);
+  }, [step, paused, reduced, visible]);
+
+  return (
+    <div
+      ref={root}
+      className="flex flex-col items-center gap-8"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="flex w-full items-start justify-center gap-3 sm:gap-8" aria-hidden="true">
+        <Phone who="عامر" role="الدافع" tone="brand">
+          <AmerScreen step={step} />
+        </Phone>
+        <Wire active={step === 2 || step === 3} done={step === 4} />
+        <Phone who="أحمد" role="المستلم" tone="accent">
+          <AhmadScreen step={step} />
+        </Phone>
+      </div>
+
+      <div className="flex w-full max-w-xl flex-col items-center gap-4 text-center">
+        <p aria-live="polite" className="min-h-16">
+          <span className="block text-lg font-bold">
+            {step + 1}. {STEPS[step].title}
+          </span>
+          <span className="text-muted">{STEPS[step].body}</span>
+        </p>
+        <div className="flex items-center gap-2" role="group" aria-label="خطوات العرض">
+          {STEPS.map((s, i) => (
+            <button
+              key={s.title}
+              type="button"
+              onClick={() => setStep(i)}
+              aria-label={`الخطوة ${i + 1}: ${s.title}`}
+              aria-current={i === step ? "step" : undefined}
+              className="flex h-11 w-9 items-center justify-center"
+            >
+              <span
+                className={`block h-2.5 rounded-full transition-all duration-300 ${
+                  i === step ? "w-7 bg-brand" : i < step ? "w-2.5 bg-brand/50" : "w-2.5 bg-line"
+                }`}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Phone({
+  who,
+  role,
+  tone,
+  children,
+}: {
+  who: string;
+  role: string;
+  tone: "brand" | "accent";
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex w-[9.5rem] shrink-0 flex-col items-center gap-2 sm:w-52">
+      <div className="relative aspect-[9/18] w-full rounded-[2rem] border-[6px] border-ink/90 bg-card p-2.5 shadow-xl shadow-brand/10 sm:p-3">
+        <span className="absolute top-1.5 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-ink/80" />
+        <div className="flex h-full flex-col overflow-hidden rounded-[1.25rem] bg-bg pt-3 text-[11px] sm:text-xs">
+          {children}
+        </div>
+      </div>
+      <span className="flex items-center gap-1.5 text-sm">
+        <span className={`h-2 w-2 rounded-full ${tone === "brand" ? "bg-brand" : "bg-accent"}`} />
+        <b>{who}</b>
+        <span className="text-muted">· {role}</span>
+      </span>
+    </div>
+  );
+}
+
+function Wire({ active, done }: { active: boolean; done: boolean }) {
+  return (
+    <div className="relative -mt-8 hidden h-1 w-16 self-center rounded-full bg-line sm:block">
+      <span
+        className={`absolute inset-y-0 right-0 rounded-full bg-brand transition-all duration-700 ${
+          done ? "w-full" : active ? "w-1/2" : "w-0"
+        }`}
+      />
+    </div>
+  );
+}
+
+/** Each screen fades in when its step starts. */
+function Screen({ show, children }: { show: boolean; children: React.ReactNode }) {
+  if (!show) return null;
+  return <div className="wasl-fade flex flex-1 flex-col items-center gap-2 px-2 text-center">{children}</div>;
+}
+
+function Amount({ small }: { small?: boolean }) {
+  return (
+    <span className="flex flex-col items-center">
+      <b className={`whitespace-nowrap ${small ? "text-base sm:text-lg" : "text-xl sm:text-2xl"}`} dir="ltr">
+        20.000 <small className="text-[10px]">د.ك</small>
+      </b>
+      <span className="text-[10px] text-brand">عشرون ديناراً</span>
+    </span>
+  );
+}
+
+function Btn({ children, soft }: { children: React.ReactNode; soft?: boolean }) {
+  return (
+    <span
+      className={`mt-auto mb-2 flex h-8 w-full items-center justify-center rounded-xl font-semibold sm:h-9 ${
+        soft ? "bg-surface text-muted" : "bg-brand text-brand-ink"
+      }`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function PinDots({ filling }: { filling: boolean }) {
+  return (
+    <span className="flex gap-1.5" dir="ltr">
+      {[0, 1, 2, 3].map((i) => (
+        <span
+          key={i}
+          className={`h-2.5 w-2.5 rounded-full border border-brand ${filling ? "wasl-dot" : ""}`}
+          style={filling ? { animationDelay: `${300 + i * 250}ms` } : undefined}
+        />
+      ))}
+    </span>
+  );
+}
+
+function Done() {
+  return (
+    <>
+      <svg width="56" height="56" viewBox="0 0 48 48" className="wasl-pop mt-4">
+        <path d="M24 4 L40 10 V23 C40 33 33 40 24 44 C15 40 8 33 8 23 V10 Z" fill="var(--brand)" />
+        <path
+          className="wasl-draw"
+          d="M16 24 L22 30 L32 18"
+          fill="none"
+          stroke="var(--brand-ink)"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="39" cy="9" r="5" fill="var(--accent)" />
+      </svg>
+      <b>تأكّد الوصل</b>
+      <Amount small />
+      <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">أكّدها الطرفين</span>
+      <span className="text-[10px] text-muted" dir="ltr">
+        WSL-2026-000123
+      </span>
+    </>
+  );
+}
+
+function AmerScreen({ step }: { step: number }) {
+  return (
+    <>
+      <Screen show={step === 0}>
+        <span className="text-muted">معاملة جديدة</span>
+        <span className="flex w-full rounded-lg bg-surface p-0.5 text-[10px]">
+          <span className="flex-1 rounded-md bg-card py-1 font-semibold">دفعة كاش</span>
+          <span className="flex-1 py-1 text-muted">سلفة</span>
+        </span>
+        <span className="mt-2 w-full rounded-xl border-2 border-brand py-2">
+          <Amount />
+        </span>
+        <span className="w-full rounded-lg bg-surface py-1.5 text-muted">حصتي من الكشتة</span>
+        <Btn>اعرض QR</Btn>
+      </Screen>
+      <Screen show={step === 1}>
+        <span className="text-muted">خلّيه يصوّر الكود</span>
+        <QrArt />
+        <span className="flex items-center gap-1 text-[10px] text-muted">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+          بانتظار المسح · 9:41
+        </span>
+        <Amount small />
+      </Screen>
+      <Screen show={step === 2}>
+        <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">أحمد صوّر الكود ✓</span>
+        <span className="text-muted">إنت بتسلّم أحمد كاش</span>
+        <Amount />
+        <span className="mt-1 text-[10px] text-muted">رقمك السري</span>
+        <PinDots filling />
+        <Btn>سلّمت 20.000</Btn>
+      </Screen>
+      <Screen show={step === 3}>
+        <span className="mt-4 rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-brand">
+          كبست «سلّمت» ✓
+        </span>
+        <Amount small />
+        <span className="flex items-center gap-1 text-muted">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+          بانتظار أحمد يأكد
+        </span>
+        <span className="text-[10px] text-muted">ما تترك الكاش قبل ما يأكد</span>
+      </Screen>
+      <Screen show={step === 4}>
+        <Done />
+      </Screen>
+    </>
+  );
+}
+
+function AhmadScreen({ step }: { step: number }) {
+  return (
+    <>
+      <Screen show={step === 0}>
+        <span className="mt-6 text-muted">الكاميرا</span>
+        <span className="flex aspect-square w-4/5 items-center justify-center rounded-2xl bg-ink/85 text-[10px] text-white/70">
+          وجّهها على الكود
+        </span>
+      </Screen>
+      <Screen show={step === 1}>
+        <span className="text-muted">الكاميرا</span>
+        <span className="relative flex aspect-square w-4/5 items-center justify-center overflow-hidden rounded-2xl bg-ink/85 p-3">
+          <QrArt dim />
+          <span className="wasl-scan absolute inset-x-2 h-0.5 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
+        </span>
+        <span className="mt-1 flex items-center gap-1 rounded-full bg-surface px-2 py-1 text-[10px]">
+          <LogoMark size={12} /> فتح وصل
+        </span>
+      </Screen>
+      <Screen show={step === 2}>
+        <span className="text-muted">عامر بيسلّمك كاش</span>
+        <Amount />
+        <span className="text-[10px] text-muted">حصتي من الكشتة</span>
+        <span className="w-full rounded-lg bg-surface p-1.5 text-[10px]">
+          <b>عامر</b> · <span dir="ltr">amer@…</span>
+        </span>
+        <span className="mt-auto mb-2 flex items-center gap-1 text-[10px] text-muted">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+          بانتظار «سلّمت» من عامر
+        </span>
+      </Screen>
+      <Screen show={step === 3}>
+        <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">عامر كبس «سلّمت»</span>
+        <Amount />
+        <span className="mt-1 text-[10px] text-muted">رقمك السري</span>
+        <PinDots filling />
+        <Btn>استلمت 20.000</Btn>
+        <span className="-mt-1 mb-1 text-[10px] text-warn-ink">المبلغ غلط؟ رفض</span>
+      </Screen>
+      <Screen show={step === 4}>
+        <Done />
+      </Screen>
+    </>
+  );
+}
+
+/** A decorative QR-like pattern (not scannable on purpose). */
+function QrArt({ dim }: { dim?: boolean }) {
+  const cells = [
+    "1110101", "1010011", "1110110", "0001010", "1011101", "0110001", "1101011",
+  ];
+  return (
+    <svg viewBox="0 0 7 7" className={`aspect-square w-4/5 ${dim ? "opacity-80" : ""}`} shapeRendering="crispEdges">
+      <rect width="7" height="7" fill="#fff" />
+      {cells.flatMap((row, y) =>
+        [...row].map((c, x) => (c === "1" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#1E1B4B" /> : null)),
+      )}
+    </svg>
+  );
+}
