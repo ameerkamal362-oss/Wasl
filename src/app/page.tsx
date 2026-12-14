@@ -5,27 +5,27 @@ import { FlowDemo } from "@/components/FlowDemo";
 
 const steps = [
   {
-    title: "الدافع بيسجّل المعاملة",
-    body: "بيختار الشخص، المبلغ والسبب، وبيكبس «سلّمت» بالرقم السري لحظة ما يعطي الكاش.",
+    title: "الدافع يُنشئ المعاملة",
+    body: "يحدد المبلغ والسبب ويعرض رمز QR، ثم يؤكد «سلّمت» برقمه السري لحظة تسليم المبلغ.",
   },
   {
-    title: "المستلم بيعدّ وبيأكد",
-    body: "الفلوس بإيده، المبلغ قدامه بالأرقام وبالكلمات، وبيأكد «استلمت» بالرقم السري تبعه.",
+    title: "المستلم يعدّ المبلغ ويؤكد",
+    body: "يرى المبلغ بالأرقام والكلمات، وبعد عدّه يؤكد «استلمت» برقمه السري.",
   },
   {
-    title: "وصل مؤكد للاثنين",
-    body: "بيطلع وصل برقم فريد ووقت، ما بينعدل ولا بينمسح، وفيه رابط تحقق لأي حدا.",
+    title: "إيصال مؤكد للطرفين",
+    body: "يصدر إيصال برقم فريد ووقت محدد، لا يمكن تعديله أو حذفه، مع رابط تحقق يمكن مشاركته.",
   },
 ];
 
 
 const protections = [
-  "رقم سري (PIN) لكل شخص، منفصل عن كلمة السر",
-  "قفل بعد 5 محاولات غلط لمدة 15 دقيقة",
-  "التأكيد من الطرفين، والمستلم آخر واحد بيأكد",
-  "المبلغ بالأرقام وبالكلمات قبل التأكيد",
-  "الوصل المؤكد ما بينعدل ولا بينمسح",
-  "كل معاملة بيشوفها طرفيها بس",
+  "رقم سري (PIN) خاص بكل مستخدم، منفصل عن كلمة المرور",
+  "إيقاف مؤقت لمدة 15 دقيقة بعد 5 محاولات خاطئة",
+  "تأكيد من الطرفين، والمستلم آخر من يؤكد",
+  "عرض المبلغ بالأرقام والكلمات قبل التأكيد",
+  "الإيصال المؤكد لا يمكن تعديله أو حذفه",
+  "لا يطّلع على المعاملة إلا طرفاها",
 ];
 
 function Check() {
@@ -60,9 +60,9 @@ function ReceiptPreview() {
       </div>
       <div className="mt-4 rounded-2xl bg-card p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm text-muted">دفعة كاش · حصتي من الكشتة</span>
+          <span className="text-sm text-muted">دفعة نقدية · حصتي من الكشتة</span>
           <span className="rounded-full bg-ok-bg px-2.5 py-1 text-xs font-medium text-ok-ink">
-            أكّدها الطرفين
+            أكّدها الطرفان
           </span>
         </div>
         <p className="mt-1 text-3xl font-bold">
@@ -71,7 +71,7 @@ function ReceiptPreview() {
         <p className="mt-1 text-sm text-muted">خمسة وعشرون ديناراً</p>
         <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3 text-xs">
           <div>
-            <dt className="text-muted">رقم الوصل</dt>
+            <dt className="text-muted">رقم الإيصال</dt>
             <dd dir="ltr" className="text-end font-medium">WSL-2026-000123</dd>
           </div>
           <div>
@@ -80,7 +80,7 @@ function ReceiptPreview() {
           </div>
         </dl>
       </div>
-      <p className="mt-3 text-center text-xs text-muted">مثال للعرض</p>
+      <p className="mt-3 text-center text-xs text-muted">مثال توضيحي</p>
     </div>
   );
 }
@@ -109,8 +109,8 @@ export default function Home() {
             <Logo size={34} />
           </Link>
           <nav aria-label="أقسام الصفحة" className="hidden gap-6 text-sm md:flex">
-            <a href="#how" className="hover:text-brand">كيف بيشتغل</a>
-            <a href="#demo" className="hover:text-brand">شوف العرض</a>
+            <a href="#how" className="hover:text-brand">طريقة العمل</a>
+            <a href="#demo" className="hover:text-brand">عرض توضيحي</a>
             <a href="#security" className="hover:text-brand">الأمان</a>
           </nav>
           <div className="flex items-center gap-2">
@@ -119,7 +119,7 @@ export default function Home() {
               href="/login"
               className="inline-flex h-11 items-center rounded-xl px-4 text-sm font-semibold text-brand hover:bg-surface"
             >
-              دخول
+              تسجيل الدخول
             </Link>
           </div>
         </div>
@@ -132,8 +132,8 @@ export default function Home() {
               كل كاش <span className="text-brand">بوصل</span>
             </h1>
             <p className="max-w-xl text-lg leading-8 text-muted">
-              وصل رقمي مؤكد لكل كاش بينك وبين الناس: دفعات وسلف. الطرفين بيأكدوا
-              بالرقم السري لحظة التسليم، والوصل ما بينعدل ولا بينمسح.
+              إيصال رقمي مؤكد لكل مبلغ نقدي بينك وبين الآخرين، من دفعات وسلف. يؤكده الطرفان
+              بالرقم السري لحظة التسليم، ولا يمكن تعديله أو حذفه.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
@@ -146,7 +146,7 @@ export default function Home() {
                 href="#how"
                 className="inline-flex h-13 items-center rounded-2xl border border-line px-6 text-lg hover:bg-surface"
               >
-                كيف بيشتغل؟
+                كيف يعمل؟
               </a>
             </div>
           </div>
@@ -157,7 +157,7 @@ export default function Home() {
 
         <section id="how" className="scroll-mt-20 bg-surface">
           <div className="mx-auto max-w-6xl px-4 py-14">
-            <h2 className="text-3xl font-bold">3 خطوات، والكاش صار إله إثبات</h2>
+            <h2 className="text-3xl font-bold">ثلاث خطوات تمنح كل مبلغ نقدي إثباتاً</h2>
             <ol className="mt-8 grid gap-4 md:grid-cols-3">
               {steps.map((s, i) => (
                 <li key={s.title} className="flex flex-col gap-2 rounded-2xl bg-card p-6">
@@ -174,8 +174,8 @@ export default function Home() {
 
         <section id="demo" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14">
           <div className="mb-10 flex flex-col items-center gap-2 text-center">
-            <h2 className="text-3xl font-bold">شوف وصل وهو شغال</h2>
-            <p className="text-muted">من الكود للوصل المؤكد بأقل من دقيقة، كل واحد على تلفونه.</p>
+            <h2 className="text-3xl font-bold">شاهد وصل أثناء العمل</h2>
+            <p className="text-muted">من مسح الرمز إلى الإيصال المؤكد في أقل من دقيقة، كلٌّ من هاتفه.</p>
           </div>
           <FlowDemo />
         </section>
@@ -183,10 +183,10 @@ export default function Home() {
         <section id="security" className="scroll-mt-20 bg-surface">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 md:grid-cols-2">
             <div className="flex flex-col gap-3">
-              <h2 className="text-3xl font-bold">مبني ضد النصب من أول يوم</h2>
+              <h2 className="text-3xl font-bold">مصمم للحماية من الاحتيال</h2>
               <p className="leading-7 text-muted">
-                كل وصل لازم يأكده الشخصين، كل واحد برقمه السري وعلى تلفونه هو. وصل ما رح يطلب
-                منك رقمك السري أبداً، لا برسالة ولا باتصال.
+                يؤكد الطرفان كل إيصال، كلٌّ برقمه السري ومن هاتفه. لن يطلب منك وصل رقمك السري
+                أبداً، لا برسالة ولا باتصال.
               </p>
             </div>
             <ul className="grid gap-3">
@@ -202,7 +202,7 @@ export default function Home() {
 
         <section className="bg-brand text-brand-ink">
           <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 py-14 md:flex-row md:items-center md:justify-between">
-            <h2 className="text-3xl font-bold">جاهز تخلي كل كاش بوصل؟</h2>
+            <h2 className="text-3xl font-bold">اجعل كل مبلغ نقدي موثقاً بإيصال</h2>
             <Link
               href="/signup"
               className="inline-flex h-13 items-center rounded-2xl bg-brand-ink px-7 text-lg font-semibold text-brand hover:opacity-90"
@@ -216,7 +216,7 @@ export default function Home() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted md:flex-row md:justify-between">
           <span>© 2026 وصل · كل كاش بوصل</span>
-          <span>وصل سجل بين طرفين، مش عقد قانوني.</span>
+          <span>وصل سجلّ بين طرفين، وليس عقداً قانونياً.</span>
         </div>
       </footer>
     </>

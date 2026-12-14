@@ -6,7 +6,7 @@ import { Logo } from "@/components/Logo";
 import { Avatar } from "@/components/Avatar";
 import { GoogleButton, googleEnabled } from "@/components/GoogleButton";
 import { amountWords, formatKD } from "@/lib/money";
-import { firstName, fmtDate } from "@/lib/format";
+import { firstName, fmtDate, fmtDay } from "@/lib/format";
 import { getTrustStats } from "@/lib/tx";
 import { TrustLine } from "@/components/TrustLine";
 import { ClaimButton } from "./ClaimButton";
@@ -49,7 +49,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <Logo size={34} />
       </Link>
       <div className="flex w-full max-w-md flex-col gap-4">{children}</div>
-      <p className="max-w-md text-center text-xs text-muted">وصل سجل بين طرفين، مش عقد قانوني.</p>
+      <p className="max-w-md text-center text-xs text-muted">وصل سجلّ بين طرفين، وليس عقداً قانونياً.</p>
     </div>
   );
 }
@@ -67,7 +67,7 @@ function Problem({ text }: { text: string }) {
 
 export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
   const { token } = await params;
-  if (!/^[0-9a-f]{32}$/.test(token)) return <Problem text="هالكود مش صحيح." />;
+  if (!/^[0-9a-f]{32}$/.test(token)) return <Problem text="هذا الرمز غير صحيح." />;
 
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
@@ -77,27 +77,27 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
   if (!signedIn) {
     const { data } = await supabase.rpc("claim_preview", { p_token: token });
     const p = (data as Preview) ?? { found: false };
-    if (!p.found) return <Problem text="هالكود مش موجود." />;
-    if (!p.usable) return <Problem text="هالكود خلص وقته أو انلغى. اطلب كود جديد." />;
+    if (!p.found) return <Problem text="هذا الرمز غير موجود." />;
+    if (!p.usable) return <Problem text="انتهت صلاحية هذا الرمز أو أُلغي. اطلب رمزاً جديداً." />;
     const name = p.creator_first_name;
     const line =
       p.kind === "loan"
         ? p.creator_pays
-          ? `${name} بدو يسلّفك مبلغ`
-          : `${name} بدو يستلف منك مبلغ`
+          ? `${name} يريد إقراضك مبلغاً`
+          : `${name} يريد اقتراض مبلغ منك`
         : p.creator_pays
-          ? `${name} بدو يسلّمك مبلغ كاش`
-          : `${name} بدو يستلم منك مبلغ كاش`;
+          ? `${name} يريد تسليمك مبلغاً نقدياً`
+          : `${name} يريد استلام مبلغ نقدي منك`;
     return (
       <Shell>
         <div className="flex flex-col items-center gap-2 rounded-3xl bg-surface p-6 text-center">
           <p className="text-xl font-bold">{line}</p>
-          <p className="text-sm text-muted">كمّل عشان تشوف المبلغ وتأكد. التفاصيل بتبين بعد ما تدخل بس.</p>
+          <p className="text-sm text-muted">تابع لعرض المبلغ والتأكيد. تظهر التفاصيل بعد الدخول فقط.</p>
         </div>
         <GuestStart next={next} />
         <div className="flex items-center gap-3 text-xs text-muted">
           <span className="h-px flex-1 bg-line" />
-          أو عندك حساب؟
+          أو لديك حساب؟
           <span className="h-px flex-1 bg-line" />
         </div>
         {googleEnabled && <GoogleButton next={next} />}
@@ -105,13 +105,13 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
           href={`/login?next=${encodeURIComponent(next)}`}
           className="flex h-12 items-center justify-center rounded-2xl border-2 border-brand font-semibold text-brand"
         >
-          دخول بالإيميل
+          الدخول بالبريد الإلكتروني
         </Link>
         <Link
           href={`/signup?next=${encodeURIComponent(next)}`}
           className="flex h-12 items-center justify-center rounded-2xl border border-line font-semibold"
         >
-          أنشئ حساب بالإيميل
+          إنشاء حساب بالبريد الإلكتروني
         </Link>
       </Shell>
     );
@@ -119,16 +119,16 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
 
   const { data } = await supabase.rpc("claim_details", { p_token: token });
   const d = data as Details | null;
-  if (!d?.found) return <Problem text="هالكود مش موجود." />;
+  if (!d?.found) return <Problem text="هذا الرمز غير موجود." />;
   if (d.transaction_id) redirect(`/app/tx/${d.transaction_id}`);
   if (d.is_creator) redirect("/app");
   if (d.status === "declined" && d.declined_by_me) {
     return (
       <Shell>
         <div className="flex flex-col items-center gap-2 rounded-3xl bg-surface p-6 text-center">
-          <p className="text-xl font-bold">تمام، رفضت</p>
+          <p className="text-xl font-bold">تم الرفض</p>
           <p className="text-muted">
-            {firstName(d.creator.full_name)} شاف رفضك على تلفونه. ما انسجلت أي معاملة.
+            وصل رفضك إلى {firstName(d.creator.full_name)}، ولم تُسجَّل أي معاملة.
           </p>
         </div>
         <Link href="/app" className="flex h-12 items-center justify-center rounded-2xl border border-line font-semibold">
@@ -137,10 +137,10 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
       </Shell>
     );
   }
-  if (d.status === "declined") return <Problem text="هالكود انلغى. اطلب كود جديد." />;
-  if (d.status === "claimed") return <Problem text="حدا ثاني صوّر هالكود قبلك. اطلب كود جديد." />;
-  if (d.status === "cancelled") return <Problem text="هالكود انلغى. اطلب كود جديد." />;
-  if (d.status === "expired") return <Problem text="الكود خلص وقته (3 دقايق). اطلب كود جديد." />;
+  if (d.status === "declined") return <Problem text="تم إلغاء هذا الرمز. اطلب رمزاً جديداً." />;
+  if (d.status === "claimed") return <Problem text="مسح شخص آخر هذا الرمز. اطلب رمزاً جديداً." />;
+  if (d.status === "cancelled") return <Problem text="تم إلغاء هذا الرمز. اطلب رمزاً جديداً." />;
+  if (d.status === "expired") return <Problem text="انتهت صلاحية الرمز (3 دقائق). اطلب رمزاً جديداً." />;
 
   const name = firstName(d.creator.full_name);
   const stats = await getTrustStats(d.creator.id);
@@ -148,11 +148,11 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
   const headline =
     d.kind === "loan"
       ? iReceive
-        ? `${name} بيسلّفك`
-        : `بتسلّف ${name}`
+        ? `${name} يُقرضك`
+        : `أنت تُقرض ${name}`
       : iReceive
-        ? `${name} بيسلّمك كاش`
-        : `بتدفع ل${name} كاش`;
+        ? `${name} يسلّمك مبلغاً نقدياً`
+        : `أنت تدفع لـ${name} مبلغاً نقدياً`;
 
   return (
     <Shell>
@@ -164,8 +164,8 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
         </p>
         <p className="font-semibold text-brand">{amountWords(d.amount_fils)}</p>
         <p className="text-sm text-muted">
-          {d.kind === "loan" ? "سلفة" : "كاش"} · {d.reason}
-          {d.due_date ? ` · السداد ${d.due_date}` : ""}
+          {d.kind === "loan" ? "سلفة" : "دفعة نقدية"} · {d.reason}
+          {d.due_date ? ` · السداد ${fmtDay(d.due_date)}` : ""}
         </p>
       </div>
 
@@ -176,21 +176,21 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
             {d.creator.email}
           </span>
         </span>
-        <span className="text-xs text-muted">عضو من {fmtDate(d.creator.member_since)}</span>
+        <span className="text-xs text-muted">عضو منذ {fmtDate(d.creator.member_since)}</span>
       </div>
 
       <TrustLine stats={stats} name={name} />
 
       {!d.dealt_before && (
         <p className="rounded-2xl bg-warn-bg p-3 text-sm text-warn-ink">
-          أول معاملة بينكم. تأكد إن الاسم والإيميل لنفس الشخص اللي قدامك.
+          هذه أول معاملة بينكما. تأكّد أن الاسم والبريد الإلكتروني للشخص الذي أمامك.
         </p>
       )}
 
       <p className="rounded-2xl bg-surface p-3 text-sm leading-7">
         {iReceive
-          ? `بعد ما تكمل، ${name} بيكبس «سلّمت» وهو بيعطيك الفلوس، وبعدين إنت بتعدّها وبتكبس «استلمت» أو «رفض».`
-          : `بعد ما تكمل، إنت بتكبس «سلّمت» وإنت بتعطيه الفلوس، و${name} بيكبس «استلمت».`}
+          ? `بعد المتابعة، يؤكد ${name} التسليم عند إعطائك المبلغ، ثم تعدّه وتختار «استلمت» أو «رفض».`
+          : `بعد المتابعة، تؤكد أنت التسليم عند إعطائه المبلغ، ثم يؤكد ${name} الاستلام.`}
       </p>
 
       <ClaimButton token={token} label={iReceive ? "متابعة: أنا المستلم" : "متابعة: أنا الدافع"} />

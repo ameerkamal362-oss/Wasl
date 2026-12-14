@@ -15,15 +15,15 @@ import { DECLINE_LABEL, isDeclineReason } from "@/lib/claim";
 type Toast = { key: string; text: string; note?: string; href: string; tone: "ok" | "warn" | "info" };
 
 const EVENT_TEXT: Record<string, { text: string; tone: Toast["tone"] }> = {
-  scanned: { text: "صوّر الكود", tone: "info" },
-  payer_confirmed: { text: "كبس «سلّمت»", tone: "info" },
-  receiver_confirmed: { text: "أكّد الاستلام ✓ الوصل صار مؤكد", tone: "ok" },
-  dispute_resolved: { text: "أكّد الاستلام وانحل النزاع ✓", tone: "ok" },
+  scanned: { text: "مسح الرمز", tone: "info" },
+  payer_confirmed: { text: "أكّد التسليم", tone: "info" },
+  receiver_confirmed: { text: "أكّد الاستلام ✓ وأصبح الإيصال مؤكداً", tone: "ok" },
+  dispute_resolved: { text: "أكّد الاستلام وحُلّ النزاع ✓", tone: "ok" },
   rejected: { text: "رفض المعاملة", tone: "warn" },
-  disputed: { text: "رفض بعد «سلّمت»، صارت متنازع عليها", tone: "warn" },
+  disputed: { text: "رفض بعد التسليم، والمعاملة الآن متنازع عليها", tone: "warn" },
   cancelled: { text: "ألغى المعاملة", tone: "warn" },
-  objection: { text: "اعترض على الوصل", tone: "warn" },
-  objection_reply: { text: "رد على الاعتراض", tone: "ok" },
+  objection: { text: "اعترض على الإيصال", tone: "warn" },
+  objection_reply: { text: "ردّ على الاعتراض", tone: "ok" },
 };
 
 export function LiveToasts({ me }: { me: string }) {
@@ -37,7 +37,7 @@ export function LiveToasts({ me }: { me: string }) {
     const nameOf = async (id: string) => {
       if (names.current.has(id)) return names.current.get(id)!;
       const { data } = await supabase.from("profiles").select("full_name").eq("id", id).maybeSingle();
-      const n = (data?.full_name as string | undefined)?.split(" ")[0] ?? "الطرف الثاني";
+      const n = (data?.full_name as string | undefined)?.split(" ")[0] ?? "الطرف الآخر";
       names.current.set(id, n);
       return n;
     };
@@ -71,7 +71,7 @@ export function LiveToasts({ me }: { me: string }) {
             const kd = (Number(t.amount_fils) / 1000).toFixed(3);
             push({
               key: `e${ev.id}`,
-              text: `${await nameOf(ev.actor_id)} طلب دفعة سداد ${kd} د.ك`,
+              text: `${await nameOf(ev.actor_id)} أرسل طلب دفعة سداد بقيمة ${kd} د.ك`,
               href: `/app/tx/${ev.transaction_id}`,
               tone: "info",
             });
@@ -100,7 +100,7 @@ export function LiveToasts({ me }: { me: string }) {
             const who = (data as { viewer?: { full_name?: string } } | null)?.viewer?.full_name?.split(" ")[0];
             push({
               key: `d${row.id}`,
-              text: `${who ?? "الطرف الثاني"} رفض الكود`,
+              text: `${who ?? "الطرف الآخر"} رفض الرمز`,
               note: row.decline_reason && isDeclineReason(row.decline_reason) ? DECLINE_LABEL[row.decline_reason] : undefined,
               href: `/app/q/${row.id}`,
               tone: "warn",
@@ -143,7 +143,7 @@ export function LiveToasts({ me }: { me: string }) {
             onClick={() => setToasts((l) => l.filter((x) => x.key !== t.key))}
             className="shrink-0 rounded-xl bg-card px-3 py-2 text-sm font-semibold text-ink"
           >
-            افتح
+            فتح
           </Link>
           <button
             type="button"

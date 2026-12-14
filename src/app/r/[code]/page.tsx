@@ -6,7 +6,7 @@ import { formatKD } from "@/lib/money";
 import { fmtDateTime, receiptNo } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "التحقق من وصل",
+  title: "التحقق من إيصال",
   robots: { index: false, follow: false },
 };
 
@@ -23,7 +23,7 @@ type Verify = {
   has_objection: boolean;
 };
 
-const KIND = { cash: "دفعة كاش", loan: "سلفة", repayment: "سداد سلفة" };
+const KIND = { cash: "دفعة نقدية", loan: "سلفة", repayment: "سداد سلفة" };
 
 export default async function VerifyPage({ params }: PageProps<"/r/[code]">) {
   const { code } = await params;
@@ -43,15 +43,15 @@ export default async function VerifyPage({ params }: PageProps<"/r/[code]">) {
       <div className="flex w-full max-w-md flex-col gap-4 rounded-3xl border-2 border-line p-6 text-center">
         {!v ? (
           <>
-            <p className="text-xl font-bold text-warn-ink">✗ ما لقينا هالوصل</p>
+            <p className="text-xl font-bold text-warn-ink">✗ لم يُعثر على هذا الإيصال</p>
             <p className="text-sm text-muted">
-              الرابط غلط أو ناقص. أي وصل مش موجود هون، مش وصل حقيقي من وصل، حتى لو شكله مقنع.
+              الرابط غير صحيح أو ناقص. أي إيصال لا يظهر هنا ليس إيصالاً صادراً عن وصل، مهما بدا مقنعاً.
             </p>
           </>
         ) : (
           <>
             <p className={`text-xl font-bold ${ok ? "text-ok-ink" : "text-warn-ink"}`}>
-              {ok ? "✓ وصل حقيقي، أكّده الطرفين" : "⚠ هالمعاملة مش مؤكدة"}
+              {ok ? "✓ إيصال صحيح أكّده الطرفان" : "⚠ هذه المعاملة غير مؤكدة"}
             </p>
             <p dir="ltr" className="text-sm text-muted">
               {receiptNo(v.receipt_seq, v.created_at)}
@@ -63,16 +63,16 @@ export default async function VerifyPage({ params }: PageProps<"/r/[code]">) {
               {KIND[v.kind]} من <b className="text-ink">{v.payer_name}</b> إلى{" "}
               <b className="text-ink">{v.receiver_name}</b>
             </p>
-            {v.confirmed_at && <p className="text-sm text-muted">تأكد: {fmtDateTime(v.confirmed_at)}</p>}
+            {v.confirmed_at && <p className="text-sm text-muted">وقت التأكيد: {fmtDateTime(v.confirmed_at)}</p>}
             {v.has_objection && (
-              <p className="rounded-xl bg-warn-bg p-3 text-sm text-warn-ink">في اعتراض مسجّل على هالوصل.</p>
+              <p className="rounded-xl bg-warn-bg p-3 text-sm text-warn-ink">يوجد اعتراض مسجّل على هذا الإيصال.</p>
             )}
           </>
         )}
       </div>
       <p className="max-w-md text-center text-xs text-muted">
-        تأكد إنك على الرابط الرسمي لوصل. هالصفحة بتعرض أقل معلومات ممكنة لحماية خصوصية الطرفين. وصل
-        سجل بين طرفين، مش عقد قانوني.
+        تأكّد أنك على الرابط الرسمي لوصل. تعرض هذه الصفحة أقل قدر من المعلومات لحماية خصوصية الطرفين.
+        وصل سجلّ بين طرفين، وليس عقداً قانونياً.
       </p>
     </div>
   );

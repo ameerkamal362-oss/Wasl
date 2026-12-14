@@ -1,10 +1,10 @@
 import type { TrustStats } from "@/lib/tx";
 
-/** "12 وصل مؤكد · ما اعترض على ولا وصل" — a person's track record in one line. */
+/** A person's track record in one line: confirmed receipts and objections. */
 export function TrustLine({ stats, name }: { stats: TrustStats | null; name: string }) {
   if (!stats) return null;
   const { confirmed, objections } = stats;
-  const receipts = confirmed === 0 ? "ولا وصل مؤكد لسا" : `${confirmed} ${confirmed === 1 ? "وصل مؤكد" : "وصولات مؤكدة"}`;
+  const receipts = confirmed === 0 ? "لا توجد إيصالات مؤكدة بعد" : `${confirmed} ${confirmed === 1 ? "إيصال مؤكد" : "إيصالات مؤكدة"}`;
   const warn = objections >= 2;
   return (
     <p
@@ -12,11 +12,11 @@ export function TrustLine({ stats, name }: { stats: TrustStats | null; name: str
         warn ? "bg-warn-bg text-warn-ink" : "bg-brand/5 text-muted"
       }`}
     >
-      سجل {name} بوصل: {receipts} ·{" "}
+      سجل {name} في وصل: {receipts} ·{" "}
       {objections === 0
-        ? "ما اعترض على أي وصل"
-        : `اعترض ${objections} ${objections === 1 ? "مرة" : "مرات"} بعد ما أكّد`}
-      {warn && <span className="block text-xs">عدّ الفلوس قدام بعض قبل ما تكمل.</span>}
+        ? "لا اعتراضات"
+        : `${objections} ${objections === 1 ? "اعتراض" : "اعتراضات"} بعد التأكيد`}
+      {warn && <span className="block text-xs">ننصح بعدّ المبلغ أمام الطرفين قبل المتابعة.</span>}
     </p>
   );
 }

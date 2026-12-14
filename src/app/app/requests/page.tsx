@@ -8,7 +8,7 @@ import { LiveRefresh } from "@/components/LiveRefresh";
 export const metadata: Metadata = { title: "الطلبات" };
 
 const TABS = [
-  { key: "todo", label: "بانتظارك" },
+  { key: "todo", label: "بانتظار إجرائك" },
   { key: "open", label: "مفتوحة" },
   { key: "all", label: "الكل" },
 ] as const;
@@ -29,7 +29,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/app/req
   return (
     <div className="flex flex-col gap-4">
       <LiveRefresh />
-      <h1 className="text-2xl font-bold">الطلبات والوصولات</h1>
+      <h1 className="text-2xl font-bold">الطلبات والإيصالات</h1>
       <nav aria-label="تصفية" className="flex gap-2">
         {TABS.map((t) => (
           <Link
@@ -44,7 +44,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/app/req
         ))}
       </nav>
       {shown.length === 0 ? (
-        <p className="rounded-2xl bg-surface p-6 text-center text-sm text-muted">ما في شي هون.</p>
+        <p className="rounded-2xl bg-surface p-6 text-center text-sm text-muted">لا توجد عناصر هنا.</p>
       ) : (
         <div className="flex flex-col">
           {shown.map((t) => (

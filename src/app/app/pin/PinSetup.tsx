@@ -19,7 +19,7 @@ export function PinSetup({ next: dest }: { next: string }) {
   function advance() {
     setError(null);
     if (stage === "enter") {
-      if (first.length < 4) return setError("الرقم لازم يكون 4 أرقام على الأقل.");
+      if (first.length < 4) return setError("يجب أن يتكون الرقم من 4 أرقام على الأقل.");
       setStage("confirm");
       return;
     }
@@ -40,7 +40,7 @@ export function PinSetup({ next: dest }: { next: string }) {
   return (
     <div className="flex flex-col items-center gap-6">
       <p className="text-center font-semibold">
-        {stage === "enter" ? "اكتب رقم جديد (4 لـ 6 أرقام)" : "أعد كتابة نفس الرقم للتأكيد"}
+        {stage === "enter" ? "أدخل رقماً سرياً جديداً (من 4 إلى 6 أرقام)" : "أعد إدخال الرقم نفسه للتأكيد"}
       </p>
       <PinPad
         key={stage}
@@ -61,7 +61,7 @@ export function PinSetup({ next: dest }: { next: string }) {
           disabled={pending || value.length < 4}
           className="h-13 rounded-2xl bg-brand text-lg font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
         >
-          {pending ? "لحظة..." : stage === "enter" ? "التالي" : "حفظ الرقم السري"}
+          {pending ? "يرجى الانتظار..." : stage === "enter" ? "التالي" : "حفظ الرقم السري"}
         </button>
         {stage === "confirm" && !pending && (
           <button

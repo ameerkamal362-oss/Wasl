@@ -29,14 +29,14 @@ export function DeclineClaim({ token, otherName }: { token: string; otherName: s
         onClick={() => setOpen(true)}
         className="h-12 rounded-2xl border border-warn-ink/30 bg-warn-bg text-sm font-semibold text-warn-ink"
       >
-        مش أنا / في غلط
+        ليست لي / يوجد خطأ
       </button>
     );
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-2xl border border-warn-ink/30 bg-warn-bg p-4" role="group" aria-label="شو الغلط؟">
-      <p className="text-center font-semibold text-warn-ink">شو الغلط؟ {otherName} رح يشوف جوابك فوراً.</p>
+    <div className="flex flex-col gap-2 rounded-2xl border border-warn-ink/30 bg-warn-bg p-4" role="group" aria-label="ما الخطأ؟">
+      <p className="text-center font-semibold text-warn-ink">ما الخطأ؟ سيصل ردّك إلى {otherName} فوراً.</p>
       <div className="grid grid-cols-2 gap-2">
         {DECLINE_REASONS.map((r) => (
           <button

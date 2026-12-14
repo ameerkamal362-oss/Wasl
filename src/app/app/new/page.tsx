@@ -16,8 +16,8 @@ export default async function NewTxPage({ searchParams }: PageProps<"/app/new">)
       <div className="mx-auto flex max-w-lg flex-col gap-5">
         <h1 className="text-2xl font-bold">معاملة جديدة</h1>
         <p className="rounded-2xl bg-surface p-4 leading-7">
-          حساب الضيف بيقدر <b>يأكد أو يرفض</b> المعاملات اللي بتنبعتله بس. عشان تعمل معاملات إنت، ضيف إيميلك وبيصير
-          حسابك عادي بنفس الوصولات.
+          يستطيع حساب الضيف <b>تأكيد أو رفض</b> المعاملات المرسلة إليه فقط. لإنشاء معاملات، أضف بريدك الإلكتروني
+          ليصبح حسابك دائماً مع الاحتفاظ بإيصالاتك.
         </p>
         <SaveGuest />
       </div>

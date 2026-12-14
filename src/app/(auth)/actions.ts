@@ -19,7 +19,7 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
   const password = typeof form.get("password") === "string" ? (form.get("password") as string) : "";
   const values = { full_name: fullName, email };
 
-  if (fullName.length < 2 || fullName.length > 60) return { error: "اكتب اسمك (من 2 لـ 60 حرف).", values };
+  if (fullName.length < 2 || fullName.length > 60) return { error: "أدخل اسمك (من حرفين إلى 60 حرفاً).", values };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: errorMessage("email_address_invalid"), values };
   if (password.length < 8) return { error: errorMessage("weak_password"), values };
 
@@ -48,7 +48,7 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
   const email = field(form, "email").toLowerCase();
   const password = typeof form.get("password") === "string" ? (form.get("password") as string) : "";
   const values = { email };
-  if (!email || !password) return { error: "اكتب الإيميل وكلمة السر.", values };
+  if (!email || !password) return { error: "أدخل البريد الإلكتروني وكلمة المرور.", values };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });

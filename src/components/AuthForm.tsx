@@ -27,9 +27,9 @@ export function AuthForm({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-center gap-2 text-center">
         <LogoMark size={52} />
-        <h1 className="text-2xl font-bold">{isSignup ? "أنشئ حسابك المجاني" : "أهلاً فيك من جديد"}</h1>
+        <h1 className="text-2xl font-bold">{isSignup ? "أنشئ حسابك المجاني" : "مرحباً بعودتك"}</h1>
         <p className="text-sm text-muted">
-          {isSignup ? "دقيقة وحدة، وبعدها بتعمل رقمك السري." : "سجّل دخول عشان تكمل وصولاتك."}
+          {isSignup ? "يستغرق دقيقة واحدة، ثم تختار رقمك السري." : "سجّل الدخول لمتابعة إيصالاتك."}
         </p>
       </div>
 
@@ -50,7 +50,7 @@ export function AuthForm({
             !isSignup ? "bg-card font-semibold shadow-sm" : "text-muted"
           }`}
         >
-          دخول
+          تسجيل الدخول
         </Link>
       </nav>
 
@@ -59,7 +59,7 @@ export function AuthForm({
           <GoogleButton next={next} />
           <div className="flex items-center gap-3 text-xs text-muted" aria-hidden="true">
             <span className="h-px flex-1 bg-line" />
-            أو بالإيميل
+            أو بالبريد الإلكتروني
             <span className="h-px flex-1 bg-line" />
           </div>
         </>
@@ -78,12 +78,12 @@ export function AuthForm({
               maxLength={60}
               defaultValue={state.values?.full_name}
               className={inputCls}
-              placeholder="مثلاً: عامر كمال"
+              placeholder="مثال: عامر كمال"
             />
           </label>
         )}
         <label className="flex flex-col gap-1.5 text-sm text-muted">
-          الإيميل
+          البريد الإلكتروني
           <input
             name="email"
             type="email"
@@ -97,7 +97,7 @@ export function AuthForm({
           />
         </label>
         <label className="flex flex-col gap-1.5 text-sm text-muted">
-          كلمة السر
+          كلمة المرور
           <input
             name="password"
             type="password"
@@ -121,7 +121,7 @@ export function AuthForm({
           disabled={pending}
           className="h-13 rounded-2xl bg-brand text-lg font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
         >
-          {pending ? "لحظة..." : isSignup ? "إنشاء الحساب" : "دخول"}
+          {pending ? "يرجى الانتظار..." : isSignup ? "إنشاء الحساب" : "تسجيل الدخول"}
         </button>
       </form>
     </div>

@@ -4,7 +4,7 @@ export function GuestBadge({ className = "" }: { className?: string }) {
     <span
       className={`inline-flex items-center rounded-full border border-dispute-line/40 bg-dispute-bg px-2 py-0.5 text-xs font-semibold text-dispute-ink ${className}`}
     >
-      ضيف · بدون إيميل
+      ضيف · بدون بريد إلكتروني
     </span>
   );
 }

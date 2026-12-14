@@ -17,7 +17,7 @@ export function ClaimButton({ token, label }: { token: string; label: string }) 
         disabled={pending}
         className="h-14 rounded-2xl bg-brand text-lg font-bold text-brand-ink hover:opacity-90 disabled:opacity-60"
       >
-        {pending ? "لحظة..." : label}
+        {pending ? "يرجى الانتظار..." : label}
       </button>
     </form>
   );

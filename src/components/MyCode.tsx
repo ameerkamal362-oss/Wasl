@@ -15,7 +15,7 @@ export async function MyCode({ user }: { user: CurrentUser }) {
     <div className="flex flex-col items-center gap-3 rounded-3xl border-2 border-brand bg-white p-5 text-center text-[#1E1B4B]">
       <div
         role="img"
-        aria-label={`كود ${user.fullName} الشخصي`}
+        aria-label={`الرمز الشخصي: ${user.fullName}`}
         className="w-60 max-w-full [&>svg]:h-auto [&>svg]:w-full"
         dangerouslySetInnerHTML={{ __html: svg }}
       />

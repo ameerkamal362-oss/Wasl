@@ -65,7 +65,7 @@ export type MyTurn =
   | "payer_hand_over" // I pay and haven't tapped "سلّمت"
   | "receiver_confirm" // payer tapped "سلّمت", I receive
   | "dispute_receiver" // disputed: I can still confirm
-  | "dispute_payer" // disputed: I can say "استرجعت الفلوس"
+  | "dispute_payer" // disputed: I can say "استرجعت المبلغ"
   | null;
 
 export function myTurn(tx: Tx, me: string): MyTurn {

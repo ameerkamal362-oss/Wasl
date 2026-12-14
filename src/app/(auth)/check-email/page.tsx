@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "أكّد إيميلك" };
+export const metadata: Metadata = { title: "تأكيد البريد الإلكتروني" };
 
 export default async function CheckEmailPage({ searchParams }: PageProps<"/check-email">) {
   const { email } = await searchParams;
@@ -14,21 +14,21 @@ export default async function CheckEmailPage({ searchParams }: PageProps<"/check
           <path d="M4 7l8 6 8-6" fill="none" stroke="var(--brand)" strokeWidth="2" strokeLinejoin="round" />
         </svg>
       </span>
-      <h1 className="text-2xl font-bold">شيّك إيميلك</h1>
+      <h1 className="text-2xl font-bold">تحقّق من بريدك الإلكتروني</h1>
       <p className="leading-7 text-muted">
-        بعتنالك رابط تأكيد على{" "}
+        أرسلنا رابط التأكيد إلى{" "}
         {address ? (
           <b dir="ltr" className="text-ink">
             {address}
           </b>
         ) : (
-          "إيميلك"
+          "بريدك الإلكتروني"
         )}
-        . اضغط عليه وبعدها بتعمل رقمك السري.
+        . اضغط على الرابط، ثم اختر رقمك السري.
       </p>
-      <p className="text-sm text-muted">ما وصلك؟ شوف الـ Spam، أو استنى دقيقة.</p>
+      <p className="text-sm text-muted">لم تصلك الرسالة؟ تحقّق من مجلد الرسائل غير المرغوب فيها، أو انتظر دقيقة.</p>
       <Link href="/login" className="text-sm font-semibold text-brand">
-        رجوع للدخول
+        العودة لتسجيل الدخول
       </Link>
     </div>
   );

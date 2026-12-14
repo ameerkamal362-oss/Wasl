@@ -1,8 +1,8 @@
 import type { Tx } from "@/lib/tx";
 
 const STYLES = {
-  waiting_payer: ["بانتظار «سلّمت»", "bg-surface text-muted"],
-  waiting_receiver: ["بانتظار «استلمت»", "bg-surface text-brand"],
+  waiting_payer: ["بانتظار التسليم", "bg-surface text-muted"],
+  waiting_receiver: ["بانتظار الاستلام", "bg-surface text-brand"],
   confirmed: ["مؤكد من الطرفين", "bg-ok-bg text-ok-ink"],
   rejected: ["مرفوضة", "bg-warn-bg text-warn-ink"],
   disputed: ["متنازع عليها", "bg-dispute-bg text-dispute-ink"],

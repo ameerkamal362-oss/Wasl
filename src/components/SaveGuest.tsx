@@ -17,7 +17,7 @@ export function SaveGuest() {
   function save() {
     setError(null);
     const clean = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return setError("الإيميل مش صحيح.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return setError("البريد الإلكتروني غير صحيح.");
     start(async () => {
       const supabase = createClient();
       const { error } = await supabase.auth.updateUser(
@@ -27,8 +27,8 @@ export function SaveGuest() {
       if (error) {
         setError(
           /already|registered|exists/i.test(error.message)
-            ? "هالإيميل إله حساب بوصل. استعمل إيميل ثاني."
-            : "ما زبط. جرّب كمان مرة بعد شوي.",
+            ? "هذا البريد مسجّل بحساب آخر. استخدم بريداً مختلفاً."
+            : "تعذّر الحفظ. حاول مرة أخرى بعد قليل.",
         );
         return;
       }
@@ -39,7 +39,7 @@ export function SaveGuest() {
   if (sent) {
     return (
       <div className="rounded-2xl bg-ok-bg p-4 text-sm leading-7 text-ok-ink" role="status">
-        بعتنا رابط تأكيد على <b dir="ltr">{sent}</b>. افتحه من نفس التلفون، وبعدها بتعيّن كلمة سر وبيصير حسابك عادي بنفس الوصولات.
+        أرسلنا رابط التأكيد إلى <b dir="ltr">{sent}</b>. افتحه من هذا الهاتف، ثم عيّن كلمة مرور ليصبح حسابك دائماً مع الاحتفاظ بإيصالاتك.
       </div>
     );
   }
@@ -52,10 +52,10 @@ export function SaveGuest() {
       }}
       className="flex flex-col gap-3 rounded-2xl border-2 border-brand p-4"
     >
-      <p className="font-bold">احفظ حسابك بإيميل</p>
+      <p className="font-bold">احفظ حسابك ببريد إلكتروني</p>
       <p className="text-sm leading-6 text-muted">
-        حساب الضيف محفوظ على هالتلفون بس. إذا مسحت المتصفح أو غيّرت التلفون بتخسر وصولاتك من عندك. ضيف إيميل
-        وبتقدر تدخل من أي مكان.
+        حساب الضيف محفوظ على هذا الهاتف فقط، وقد تفقد الوصول إلى إيصالاتك إذا مسحت بيانات المتصفح أو غيّرت هاتفك.
+        أضف بريدك الإلكتروني لتتمكن من الدخول من أي جهاز.
       </p>
       <input
         type="email"
@@ -65,7 +65,7 @@ export function SaveGuest() {
         placeholder="name@example.com"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        aria-label="الإيميل"
+        aria-label="البريد الإلكتروني"
         className="h-12 rounded-xl border border-line bg-card px-4 text-base focus:border-brand"
       />
       {error && (
@@ -74,7 +74,7 @@ export function SaveGuest() {
         </p>
       )}
       <button type="submit" disabled={pending} className="h-12 rounded-2xl bg-brand font-bold text-brand-ink disabled:opacity-50">
-        {pending ? "لحظة..." : "احفظ حسابي"}
+        {pending ? "يرجى الانتظار..." : "حفظ حسابي"}
       </button>
     </form>
   );
@@ -89,11 +89,11 @@ export function SetPassword() {
 
   function save() {
     setError(null);
-    if (password.length < 8) return setError("كلمة السر 8 أحرف على الأقل.");
+    if (password.length < 8) return setError("يجب ألا تقل كلمة المرور عن 8 أحرف.");
     start(async () => {
       const supabase = createClient();
       const { error } = await supabase.auth.updateUser({ password, data: { needs_password: false } });
-      if (error) return setError("ما زبط. جرّب كلمة سر أقوى أو بعد شوي.");
+      if (error) return setError("تعذّر الحفظ. جرّب كلمة مرور أقوى أو حاول بعد قليل.");
       setDone(true);
     });
   }
@@ -101,7 +101,7 @@ export function SetPassword() {
   if (done) {
     return (
       <p className="rounded-2xl bg-ok-bg p-4 text-sm text-ok-ink" role="status">
-        تمام، حسابك صار كامل. بتقدر تدخل من أي تلفون بإيميلك وكلمة السر.
+        تم حفظ حسابك. يمكنك الآن الدخول من أي جهاز ببريدك الإلكتروني وكلمة المرور.
       </p>
     );
   }
@@ -113,7 +113,7 @@ export function SetPassword() {
       }}
       className="flex flex-col gap-3 rounded-2xl border-2 border-brand p-4"
     >
-      <p className="font-bold">إيميلك تأكد ✓ عيّن كلمة سر</p>
+      <p className="font-bold">تم تأكيد بريدك ✓ عيّن كلمة مرور</p>
       <input
         type="password"
         dir="ltr"
@@ -121,7 +121,7 @@ export function SetPassword() {
         placeholder="8 أحرف أو أكثر"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        aria-label="كلمة السر"
+        aria-label="كلمة المرور"
         className="h-12 rounded-xl border border-line bg-card px-4 text-base focus:border-brand"
       />
       {error && (
@@ -130,7 +130,7 @@ export function SetPassword() {
         </p>
       )}
       <button type="submit" disabled={pending} className="h-12 rounded-2xl bg-brand font-bold text-brand-ink disabled:opacity-50">
-        {pending ? "لحظة..." : "احفظ كلمة السر"}
+        {pending ? "يرجى الانتظار..." : "حفظ كلمة المرور"}
       </button>
     </form>
   );

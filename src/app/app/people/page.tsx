@@ -26,7 +26,7 @@ export default async function PeoplePage() {
       <h1 className="text-2xl font-bold">الأشخاص</h1>
       {people.size === 0 ? (
         <p className="rounded-2xl bg-surface p-6 text-center text-sm text-muted">
-          الناس اللي بتأكد معهم وصولات رح يطلعوا هون، مع الرصيد بينكم.
+          سيظهر هنا الأشخاص الذين تؤكد معهم إيصالات، مع الرصيد بينكم.
         </p>
       ) : (
         <ul className="flex flex-col">
@@ -38,7 +38,7 @@ export default async function PeoplePage() {
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-semibold">{p.full_name}</span>
                   <span className="truncate text-sm text-muted">
-                    {count} {count === 1 ? "وصل" : "وصولات"} · آخر وحدة {fmtShort(last)}
+                    {count} {count === 1 ? "إيصال" : "إيصالات"} · آخرها {fmtShort(last)}
                   </span>
                 </span>
                 <span className="flex flex-col items-end">
@@ -46,7 +46,7 @@ export default async function PeoplePage() {
                     {bal > 0 ? "+" : ""}
                     {formatKD(bal)}
                   </span>
-                  <span className="text-xs text-muted">{bal > 0 ? "لك" : bal < 0 ? "عليك" : "خالصين"}</span>
+                  <span className="text-xs text-muted">{bal > 0 ? "لك" : bal < 0 ? "عليك" : "لا رصيد"}</span>
                 </span>
               </li>
             );

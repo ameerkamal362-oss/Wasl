@@ -14,7 +14,7 @@ function result(data: unknown, error: unknown): ActionResult {
   if (r.ok) return { ok: true, status: r.status };
   let msg = errorMessage(r.error);
   if (r.error === "wrong_pin" && typeof r.remaining === "number") {
-    msg = `الرقم السري غلط. باقي ${r.remaining} ${r.remaining === 1 ? "محاولة" : "محاولات"}.`;
+    msg = `الرقم السري غير صحيح. المحاولات المتبقية: ${r.remaining}.`;
   }
   return { ok: false, error: msg };
 }

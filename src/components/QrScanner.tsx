@@ -37,7 +37,7 @@ export function QrScanner({ onCode, onClose }: { onCode: (code: string) => void;
             if ("vibrate" in navigator) navigator.vibrate?.(30);
             onCode(code);
           } else {
-            setError("هاد مش كود وصل. صوّر الكود من صفحة «كودي» عند صاحبك.");
+            setError("هذا ليس رمز وصل. امسح الرمز من صفحة «رمزي» لدى الطرف الآخر.");
           }
         },
         { preferredCamera: "environment", highlightScanRegion: true, maxScansPerSecond: 8 },
@@ -46,7 +46,7 @@ export function QrScanner({ onCode, onClose }: { onCode: (code: string) => void;
       try {
         await s.start();
       } catch {
-        setError("ما قدرنا نفتح الكاميرا. اسمح للموقع يستعمل الكاميرا من إعدادات المتصفح، أو استعمل الإيميل.");
+        setError("تعذّر فتح الكاميرا. اسمح للموقع باستخدام الكاميرا من إعدادات المتصفح، أو استخدم البريد الإلكتروني.");
       }
     })();
 
@@ -61,11 +61,11 @@ export function QrScanner({ onCode, onClose }: { onCode: (code: string) => void;
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="امسح كود صاحبك"
+      aria-label="مسح رمز الطرف الآخر"
       className="fixed inset-0 z-50 flex flex-col bg-black text-white"
     >
       <div className="flex items-center justify-between p-4">
-        <p className="font-semibold">صوّر كود صاحبك</p>
+        <p className="font-semibold">امسح رمز الطرف الآخر</p>
         <button
           type="button"
           onClick={onClose}
@@ -79,7 +79,7 @@ export function QrScanner({ onCode, onClose }: { onCode: (code: string) => void;
         <video ref={video} className="h-full w-full object-cover" muted playsInline />
       </div>
       <p className="p-4 text-center text-sm" role="status">
-        {error ?? "وجّه الكاميرا على الكود اللي بصفحة «كودي» عند صاحبك"}
+        {error ?? "وجّه الكاميرا نحو الرمز في صفحة «رمزي» لدى الطرف الآخر"}
       </p>
     </div>
   );

@@ -13,7 +13,7 @@ export type PersonResult =
 export async function lookupPerson(email: string): Promise<PersonResult> {
   const clean = email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
-    return { found: false, error: "اكتب إيميل صحيح." };
+    return { found: false, error: "أدخل بريداً إلكترونياً صحيحاً." };
   }
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("lookup_person", { p_email: clean });
@@ -22,19 +22,19 @@ export async function lookupPerson(email: string): Promise<PersonResult> {
   if (!res.found) {
     return {
       found: false,
-      error: "ما في حساب بوصل بهالإيميل. اطلب منه يسجّل (ببلاش) وبعدين جرّب.",
+      error: "لا يوجد حساب في وصل بهذا البريد. اطلب منه إنشاء حساب مجاني ثم حاول مجدداً.",
     };
   }
   return res;
 }
 
 export async function lookupByCode(code: string): Promise<PersonResult> {
-  if (!/^[0-9a-f]{12}$/.test(code)) return { found: false, error: "الكود مش صحيح." };
+  if (!/^[0-9a-f]{12}$/.test(code)) return { found: false, error: "الرمز غير صحيح." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("lookup_by_code", { p_code: code });
   if (error) return { found: false, error: errorMessage(null) };
   const res = data as PersonResult | { found: false };
-  if (!res.found) return { found: false, error: "ما لقينا صاحب هالكود (أو هاد كودك إنت)." };
+  if (!res.found) return { found: false, error: "لم نعثر على صاحب هذا الرمز، أو أنه رمزك أنت." };
   return res;
 }
 
@@ -51,10 +51,10 @@ export async function createTx(_prev: CreateState, form: FormData): Promise<Crea
   const mode = form.get("mode") === "direct" ? "direct" : "qr";
 
   if (kind !== "cash" && kind !== "loan") return { error: errorMessage(null) };
-  if (mode === "direct" && !counterparty) return { error: "اختار الشخص أول." };
-  if (!amount) return { error: "اكتب مبلغ صحيح (مثلاً 20 أو 12.500)." };
+  if (mode === "direct" && !counterparty) return { error: "اختر الشخص أولاً." };
+  if (!amount) return { error: "أدخل مبلغاً صحيحاً (مثال: 20 أو 12.500)." };
   if (reason.length < 2) return { error: errorMessage("reason_invalid") };
-  if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) return { error: "التاريخ مش صحيح." };
+  if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) return { error: "التاريخ غير صحيح." };
 
   const supabase = await createClient();
 

@@ -50,7 +50,7 @@ export function ClaimLive({ id, expiresAt, live }: { id: string; expiresAt: stri
   return (
     <p className="flex items-center gap-2 text-sm text-muted" role="timer" aria-live="off">
       <span className="h-2 w-2 animate-pulse rounded-full bg-accent" aria-hidden="true" />
-      بانتظار حدا يصوّر الكود · باقي <span dir="ltr">{left === null ? "--:--" : `${m}:${s}`}</span>
+      بانتظار مسح الرمز · المتبقي <span dir="ltr">{left === null ? "--:--" : `${m}:${s}`}</span>
     </p>
   );
 }

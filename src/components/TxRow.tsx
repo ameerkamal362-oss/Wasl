@@ -5,14 +5,14 @@ import { formatKD } from "@/lib/money";
 import { firstName, fmtShort } from "@/lib/format";
 import { counterpart, type Tx } from "@/lib/tx";
 
-export const KIND_LABEL = { cash: "كاش", loan: "سلفة", repayment: "سداد" } as const;
+export const KIND_LABEL = { cash: "دفعة نقدية", loan: "سلفة", repayment: "سداد سلفة" } as const;
 
 /** One transaction in a list, from my point of view (+ I received, - I paid). */
 export function TxRow({ tx, me }: { tx: Tx; me: string }) {
   const other = counterpart(tx, me);
   const iPay = tx.payer_id === me;
   const verb =
-    tx.kind === "loan" ? (iPay ? "سلّفت" : "تسلّفت من") : iPay ? "دفعت لـ" : "استلمت من";
+    tx.kind === "loan" ? (iPay ? "سلفة إلى" : "سلفة من") : tx.kind === "repayment" ? (iPay ? "سداد إلى" : "سداد من") : iPay ? "دفعة إلى" : "دفعة من";
   return (
     <Link
       href={`/app/tx/${tx.id}`}

@@ -32,17 +32,17 @@ export default async function AccountPage() {
         href="/app/me"
         className="flex h-14 items-center justify-between rounded-2xl border border-line px-4 hover:bg-surface"
       >
-        <span className="font-semibold">كودي الشخصي (QR)</span>
-        <span className="text-sm text-muted">صاحبك بيصوّره بدل ما يكتب إيميلك</span>
+        <span className="font-semibold">رمزي الشخصي (QR)</span>
+        <span className="text-sm text-muted">يمسحه الآخرون بدلاً من كتابة بريدك الإلكتروني</span>
       </Link>
       )}
       <div className="flex items-center justify-between rounded-2xl border border-line p-4">
-        <span>الوضع الغامق</span>
+        <span>الوضع الداكن</span>
         <ThemeToggle />
       </div>
       <div className="rounded-2xl border border-line p-4 text-sm leading-7 text-muted">
-        <b className="text-ink">رقمك السري مفعّل.</b> ما تعطيه لحدا. وصل ما رح يطلبه منك أبداً، لا برسالة
-        ولا باتصال. بعد 5 محاولات غلط بينقفل التأكيد 15 دقيقة.
+        <b className="text-ink">رقمك السري مفعّل.</b> لا تشاركه مع أحد، ولن يطلبه منك وصل أبداً، لا برسالة
+        ولا باتصال. بعد 5 محاولات خاطئة يتوقف التأكيد مؤقتاً لمدة 15 دقيقة.
       </div>
       <form action={signOut}>
         <button
@@ -52,7 +52,7 @@ export default async function AccountPage() {
           تسجيل الخروج
         </button>
       </form>
-      <p className="text-center text-xs text-muted">وصل سجل بين طرفين، مش عقد قانوني.</p>
+      <p className="text-center text-xs text-muted">وصل سجلّ بين طرفين، وليس عقداً قانونياً.</p>
     </div>
   );
 }

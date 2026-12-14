@@ -25,10 +25,10 @@ type Props = {
 
 const OP_TITLE: Record<Op, string> = {
   confirm: "",
-  reject: "ليش بترفض؟",
+  reject: "سبب الرفض",
   cancel: "إلغاء المعاملة",
-  object: "اعتراض على الوصل",
-  reply: "ردّك على الاعتراض",
+  object: "اعتراض على الإيصال",
+  reply: "الردّ على الاعتراض",
 };
 
 export function TxActions(p: Props) {
@@ -62,7 +62,7 @@ export function TxActions(p: Props) {
         ? "رفض"
         : op === "cancel"
           ? p.turn === "dispute_payer"
-            ? "استرجعت الفلوس"
+            ? "استرجعت المبلغ"
             : "إلغاء المعاملة"
           : op === "reply"
             ? "إرسال الرد"
@@ -93,17 +93,17 @@ export function TxActions(p: Props) {
       if ("vibrate" in navigator) navigator.vibrate?.([20, 40, 20]);
       setDone(
         res.status === "confirmed"
-          ? "تأكّد الوصل من الطرفين"
+          ? "تم تأكيد الإيصال من الطرفين"
           : op === "confirm"
-            ? `تمام. هلأ ${p.otherName} بيكبس «استلمت»`
+            ? `تم تأكيد التسليم. بانتظار تأكيد ${p.otherName} للاستلام`
             : op === "object"
-              ? `انضاف اعتراضك. ${p.otherName} رح يشوفه ويقدر يرد`
+              ? `تم تسجيل اعتراضك، ويمكن ل${p.otherName} الردّ عليه`
               : op === "reply"
-                ? `انضاف ردّك. ${p.otherName} رح يشوفه`
+                ? `تم تسجيل ردّك، وسيظهر ل${p.otherName}`
               : op === "cancel"
-                ? `انلغت. ${p.otherName} رح يشوفها عنده`
+                ? `تم إلغاء المعاملة، وسيظهر ذلك ل${p.otherName}`
                 : op === "reject"
-                  ? `انرفضت. ${p.otherName} رح يشوف السبب عنده`
+                  ? `تم الرفض، وسيظهر السبب ل${p.otherName}`
                   : "تم",
       );
       setOp(null);
@@ -123,11 +123,11 @@ export function TxActions(p: Props) {
   // Buttons that open a PIN step.
   if (!op) {
     const buttons: { op: Op; label: string; style: "primary" | "soft" | "warn" }[] = [];
-    if (p.turn === "dispute_receiver") buttons.push({ op: "confirm", label: `عدّيتها غلط، ${confirmLabel}`, style: "primary" });
-    if (p.turn === "dispute_payer") buttons.push({ op: "cancel", label: "استرجعت الفلوس ← تنلغي", style: "soft" });
+    if (p.turn === "dispute_receiver") buttons.push({ op: "confirm", label: `أخطأت في العدّ: ${confirmLabel}`, style: "primary" });
+    if (p.turn === "dispute_payer") buttons.push({ op: "cancel", label: "استرجعت المبلغ (إلغاء المعاملة)", style: "soft" });
     if (p.canCancel && p.turn !== "dispute_payer") buttons.push({ op: "cancel", label: "إلغاء الطلب", style: "soft" });
-    if (p.replyTo !== null) buttons.push({ op: "reply", label: `رد على اعتراض ${p.otherName}`, style: "primary" });
-    if (p.canObject) buttons.push({ op: "object", label: `اعتراض (باقي ${p.objectMinutesLeft} دقيقة)`, style: "warn" });
+    if (p.replyTo !== null) buttons.push({ op: "reply", label: `الردّ على اعتراض ${p.otherName}`, style: "primary" });
+    if (p.canObject) buttons.push({ op: "object", label: `اعتراض (متبقٍ ${p.objectMinutesLeft} دقيقة)`, style: "warn" });
     if (primary) buttons.unshift({ op: primary, label: confirmLabel, style: "primary" });
     if (!buttons.length) return null;
     return (
@@ -157,7 +157,7 @@ export function TxActions(p: Props) {
       {OP_TITLE[op] && <p className="text-lg font-bold">{OP_TITLE[op]}</p>}
       {op === "object" && (
         <p className="max-w-xs text-center text-sm text-muted">
-          الوصل بيضل مؤكد ومحسوب. اعتراضك بيظهر للطرفين، {p.otherName} بيقدر يرد عليه، وبينحسب بسجلك.
+          يبقى الإيصال مؤكداً ومحتسباً. يظهر اعتراضك للطرفين، ويمكن ل{p.otherName} الردّ عليه، ويُسجَّل في سجلك.
         </p>
       )}
       {needsReason && (
@@ -168,10 +168,10 @@ export function TxActions(p: Props) {
           rows={2}
           placeholder={
             op === "reject"
-              ? "مثلاً: ناقصين 5 دنانير"
+              ? "مثال: المبلغ ناقص 5 دنانير"
               : op === "reply"
-                ? "مثلاً: عدّينا الفلوس قدام بعض"
-                : "شو المشكلة بالوصل؟"
+                ? "مثال: عددنا المبلغ معاً عند التسليم"
+                : "ما المشكلة في الإيصال؟"
           }
           aria-label="السبب"
           className="w-full max-w-xs rounded-xl border border-line bg-card p-3 text-base focus:border-brand"
@@ -179,7 +179,7 @@ export function TxActions(p: Props) {
       )}
       {op === "cancel" && p.turn !== "dispute_payer" && (
         <div className="flex w-full max-w-xs flex-col gap-2">
-          <p className="text-center text-sm text-muted">ليش؟ {p.otherName} رح يشوف السبب عنده.</p>
+          <p className="text-center text-sm text-muted">ما السبب؟ سيظهر ل{p.otherName}.</p>
           <div className="flex flex-wrap justify-center gap-2">
             {CANCEL_REASONS.map((r) => (
               <button
@@ -197,7 +197,7 @@ export function TxActions(p: Props) {
           </div>
         </div>
       )}
-      <p className="text-sm font-semibold">اكتب رقمك السري</p>
+      <p className="text-sm font-semibold">أدخل رقمك السري</p>
       <PinPad value={pin} onChange={setPin} disabled={pending} label="الرقم السري" />
       {error && (
         <p role="alert" className="w-full max-w-xs rounded-xl bg-warn-bg px-4 py-3 text-center text-sm text-warn-ink">
@@ -213,7 +213,7 @@ export function TxActions(p: Props) {
             op === "reject" || op === "object" ? "bg-warn-ink text-white" : "bg-brand text-brand-ink"
           }`}
         >
-          {pending ? "لحظة..." : submitLabel}
+          {pending ? "يرجى الانتظار..." : submitLabel}
         </button>
         {p.turn === "receiver_confirm" && op === "confirm" && (
           <button
@@ -221,7 +221,7 @@ export function TxActions(p: Props) {
             onClick={() => choose("reject")}
             className="h-12 rounded-2xl border border-warn-ink/30 bg-warn-bg text-sm font-semibold text-warn-ink"
           >
-            المبلغ مش صحيح؟ رفض مع السبب
+            المبلغ غير صحيح؟ رفض مع ذكر السبب
           </button>
         )}
         {p.turn === "payer_hand_over" && op === "confirm" && p.canCancel && (
@@ -236,7 +236,7 @@ export function TxActions(p: Props) {
         )}
       </div>
       <p className="max-w-xs text-center text-xs text-muted">
-        وصل ما رح يطلب منك رقمك السري أبداً، لا برسالة ولا باتصال.
+        لن يطلب منك وصل رقمك السري أبداً، لا برسالة ولا باتصال.
       </p>
     </div>
   );

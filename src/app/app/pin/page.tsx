@@ -21,14 +21,14 @@ export default async function PinPage({ searchParams }: PageProps<"/app/pin">) {
         </svg>
       </span>
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">اختار رقمك السري</h1>
+        <h1 className="text-2xl font-bold">اختر رقمك السري</h1>
         <p className="leading-7 text-muted">
-          رح تستعمله لتأكيد كل وصل. مختلف عن كلمة السر، وما حدا بيعرفه غيرك.
+          ستستخدمه لتأكيد كل إيصال. يختلف عن كلمة المرور، ولا يعرفه أحد غيرك.
         </p>
       </div>
       <PinSetup next={next} />
       <p className="w-full rounded-xl bg-warn-bg px-4 py-2 text-xs text-warn-ink">
-        وصل ما رح يطلب منك رقمك السري أبداً، لا برسالة ولا باتصال.
+        لن يطلب منك وصل رقمك السري أبداً، لا برسالة ولا باتصال.
       </p>
     </section>
   );

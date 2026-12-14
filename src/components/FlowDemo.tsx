@@ -10,11 +10,11 @@ import { LogoMark } from "@/components/Logo";
  */
 
 const STEPS = [
-  { title: "عامر بيكتب المبلغ", body: "20 دينار، حصته من الكشتة. وبيكبس «اعرض QR»." },
-  { title: "أحمد بيصوّر الكود", body: "بكاميرا موبايله العادية، وبيدخل حسابه." },
-  { title: "عامر بيكبس «سلّمت»", body: "برقمه السري، وهو بيعطي أحمد الكاش." },
-  { title: "أحمد بيعدّ وبيأكد", body: "الفلوس بإيده، بيكبس «استلمت» برقمه هو." },
-  { title: "وصل مؤكد للاثنين", body: "برقم فريد ووقت، ما بينعدل ولا بينمسح." },
+  { title: "عامر يُدخل المبلغ", body: "20 ديناراً، حصته من الكشتة، ثم يعرض رمز QR." },
+  { title: "أحمد يمسح الرمز", body: "بكاميرا هاتفه، ثم يدخل إلى حسابه أو يتابع كضيف." },
+  { title: "عامر يؤكد التسليم", body: "يضغط «سلّمت» برقمه السري لحظة تسليم المبلغ." },
+  { title: "أحمد يعدّ المبلغ ويؤكد", body: "بعد استلام المبلغ يضغط «استلمت» برقمه السري." },
+  { title: "إيصال مؤكد للطرفين", body: "برقم فريد ووقت محدد، ولا يمكن تعديله أو حذفه." },
 ] as const;
 
 const STEP_MS = 6500;
@@ -69,7 +69,7 @@ export function FlowDemo() {
             next();
           }
         }}
-        aria-label={`الخطوة الجاية: ${STEPS[(step + 1) % STEPS.length].title}`}
+        aria-label={`الخطوة التالية: ${STEPS[(step + 1) % STEPS.length].title}`}
         className="group flex w-full cursor-pointer items-start justify-center gap-3 rounded-3xl py-2 select-none sm:gap-8 [&_*]:pointer-events-none"
       >
         <Phone who="عامر" role="الدافع" tone="brand">
@@ -250,9 +250,9 @@ function Done() {
         />
         <circle cx="39" cy="9" r="5" fill="var(--accent)" />
       </svg>
-      <b>تأكّد الوصل</b>
+      <b>تم تأكيد الإيصال</b>
       <Amount small />
-      <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">أكّدها الطرفين</span>
+      <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">أكّدها الطرفان</span>
       <span className="text-[10px] text-muted" dir="ltr">
         WSL-2026-000123
       </span>
@@ -266,17 +266,17 @@ function AmerScreen({ step }: { step: number }) {
       <Screen show={step === 0}>
         <span className="text-muted">معاملة جديدة</span>
         <span className="flex w-full rounded-lg bg-surface p-0.5 text-[10px]">
-          <span className="flex-1 rounded-md bg-card py-1 font-semibold">دفعة كاش</span>
+          <span className="flex-1 rounded-md bg-card py-1 font-semibold">دفعة نقدية</span>
           <span className="flex-1 py-1 text-muted">سلفة</span>
         </span>
         <span className="mt-2 w-full rounded-xl border-2 border-brand py-2">
           <Amount />
         </span>
         <span className="w-full rounded-lg bg-surface py-1.5 text-muted">حصتي من الكشتة</span>
-        <Btn>اعرض QR</Btn>
+        <Btn>اعرض رمز QR</Btn>
       </Screen>
       <Screen show={step === 1}>
-        <span className="text-muted">خلّيه يصوّر الكود</span>
+        <span className="text-muted">اطلب منه مسح الرمز</span>
         <QrArt />
         <span className="flex items-center gap-1 text-[10px] text-muted">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
@@ -285,8 +285,8 @@ function AmerScreen({ step }: { step: number }) {
         <Amount small />
       </Screen>
       <Screen show={step === 2}>
-        <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">أحمد صوّر الكود ✓</span>
-        <span className="text-muted">إنت بتسلّم أحمد كاش</span>
+        <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">مسح أحمد الرمز ✓</span>
+        <span className="text-muted">أنت تسلّم أحمد مبلغاً نقدياً</span>
         <Amount />
         <span className="mt-1 text-[10px] text-muted">رقمك السري</span>
         <PinDots filling />
@@ -294,14 +294,14 @@ function AmerScreen({ step }: { step: number }) {
       </Screen>
       <Screen show={step === 3}>
         <span className="mt-4 rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-brand">
-          كبست «سلّمت» ✓
+          ضغطت «سلّمت» ✓
         </span>
         <Amount small />
         <span className="flex items-center gap-1 text-muted">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-          بانتظار أحمد يأكد
+          بانتظار تأكيد أحمد
         </span>
-        <span className="text-[10px] text-muted">ما تترك الكاش قبل ما يأكد</span>
+        <span className="text-[10px] text-muted">لا تغادر قبل تأكيده</span>
       </Screen>
       <Screen show={step === 4}>
         <Done />
@@ -316,7 +316,7 @@ function AhmadScreen({ step }: { step: number }) {
       <Screen show={step === 0}>
         <span className="mt-6 text-muted">الكاميرا</span>
         <span className="flex aspect-square w-4/5 items-center justify-center rounded-2xl bg-ink/85 text-[10px] text-white/70">
-          وجّهها على الكود
+          وجّهها نحو الرمز
         </span>
       </Screen>
       <Screen show={step === 1}>
@@ -330,7 +330,7 @@ function AhmadScreen({ step }: { step: number }) {
         </span>
       </Screen>
       <Screen show={step === 2}>
-        <span className="text-muted">عامر بيسلّمك كاش</span>
+        <span className="text-muted">عامر يسلّمك مبلغاً نقدياً</span>
         <Amount />
         <span className="text-[10px] text-muted">حصتي من الكشتة</span>
         <span className="w-full rounded-lg bg-surface p-1.5 text-[10px]">
@@ -338,16 +338,16 @@ function AhmadScreen({ step }: { step: number }) {
         </span>
         <span className="mt-auto mb-2 flex items-center gap-1 text-[10px] text-muted">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-          بانتظار «سلّمت» من عامر
+          بانتظار تأكيد عامر للتسليم
         </span>
       </Screen>
       <Screen show={step === 3}>
-        <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">عامر كبس «سلّمت»</span>
+        <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">أكّد عامر التسليم</span>
         <Amount />
         <span className="mt-1 text-[10px] text-muted">رقمك السري</span>
         <PinDots filling />
         <Btn>استلمت 20.000</Btn>
-        <span className="-mt-1 mb-1 text-[10px] text-warn-ink">المبلغ غلط؟ رفض</span>
+        <span className="-mt-1 mb-1 text-[10px] text-warn-ink">المبلغ غير صحيح؟ رفض</span>
       </Screen>
       <Screen show={step === 4}>
         <Done />

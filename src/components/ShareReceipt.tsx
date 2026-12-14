@@ -8,7 +8,7 @@ export function ShareReceipt({ code, number }: { code: string; number: string })
 
   async function share() {
     const url = `${window.location.origin}/r/${code}`;
-    const text = `وصل مؤكد ${number}. تأكد منه هون:`;
+    const text = `إيصال مؤكد رقم ${number}. للتحقق منه:`;
     if (navigator.share) {
       try {
         await navigator.share({ title: "وصل", text, url });
@@ -28,7 +28,7 @@ export function ShareReceipt({ code, number }: { code: string; number: string })
       onClick={share}
       className="h-13 rounded-2xl bg-brand font-semibold text-brand-ink hover:opacity-90"
     >
-      {copied ? "انسخ الرابط ✓" : "مشاركة رابط التحقق"}
+      {copied ? "تم نسخ الرابط ✓" : "مشاركة رابط التحقق"}
     </button>
   );
 }

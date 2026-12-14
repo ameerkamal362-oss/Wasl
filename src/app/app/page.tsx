@@ -12,10 +12,10 @@ import { LiveRefresh } from "@/components/LiveRefresh";
 export const metadata: Metadata = { title: "الرئيسية" };
 
 const TURN_TEXT = {
-  payer_hand_over: (n: string) => `بتسلّم ${n}؟ اكبس «سلّمت» وقت التسليم`,
-  receiver_confirm: (n: string) => `${n} بيسلّمك كاش`,
-  dispute_receiver: (n: string) => `نزاع مع ${n}: بتقدر تأكد الاستلام`,
-  dispute_payer: (n: string) => `نزاع مع ${n}: رجعتلك الفلوس؟`,
+  payer_hand_over: (n: string) => `تسليم مبلغ إلى ${n}: اضغط «سلّمت» عند التسليم`,
+  receiver_confirm: (n: string) => `${n} يسلّمك مبلغاً: أكّد الاستلام`,
+  dispute_receiver: (n: string) => `نزاع مع ${n}: يمكنك تأكيد الاستلام`,
+  dispute_payer: (n: string) => `نزاع مع ${n}: هل استرجعت المبلغ؟`,
 };
 
 export default async function AppHome() {
@@ -47,19 +47,19 @@ export default async function AppHome() {
   return (
     <div className="flex flex-col gap-6">
       <LiveRefresh />
-      <h1 className="text-2xl font-bold">مرحبا {firstName(user.fullName)} 👋</h1>
+      <h1 className="text-2xl font-bold">مرحباً {firstName(user.fullName)}</h1>
 
       <section aria-label="ملخص السلف" className="grid gap-3 md:grid-cols-3">
         <div className="rounded-3xl bg-brand p-5 text-brand-ink md:col-span-1">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-1">
             <div>
-              <p className="text-sm opacity-85">لك عند الناس (سلف)</p>
+              <p className="text-sm opacity-85">سلف لك عند الآخرين</p>
               <p className="text-2xl font-bold" dir="ltr">
                 {formatKD(owedToMe)} <small className="text-sm">د.ك</small>
               </p>
             </div>
             <div>
-              <p className="text-sm opacity-85">عليك للناس (سلف)</p>
+              <p className="text-sm opacity-85">سلف عليك للآخرين</p>
               <p className="text-2xl font-bold" dir="ltr">
                 {formatKD(iOwe)} <small className="text-sm">د.ك</small>
               </p>
@@ -71,11 +71,11 @@ export default async function AppHome() {
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/20 pt-3 text-sm">
             <p>
-              <span className="block text-xs opacity-80">دفعت كاش هالشهر</span>
+              <span className="block text-xs opacity-80">دفعات نقدية هذا الشهر</span>
               <b dir="ltr">{formatKD(cashPaid)}</b> د.ك
             </p>
             <p>
-              <span className="block text-xs opacity-80">استلمت كاش هالشهر</span>
+              <span className="block text-xs opacity-80">مقبوضات نقدية هذا الشهر</span>
               <b dir="ltr">{formatKD(cashReceived)}</b> د.ك
             </p>
           </div>
@@ -84,9 +84,9 @@ export default async function AppHome() {
         <div className="flex flex-col gap-3 md:col-span-2">
           {todo.length === 0 ? (
             <div className="flex flex-1 flex-col justify-center gap-3 rounded-3xl border border-line p-5">
-              <p className="font-semibold">ما في طلبات بانتظارك ✓</p>
+              <p className="font-semibold">لا توجد طلبات بانتظارك ✓</p>
               <p className="text-sm text-muted">
-                بدك تدفع أو تستلم كاش، أو تسلّف حدا؟ اعمل معاملة جديدة وخلّي الطرف الثاني يأكد.
+                لتسجيل دفعة نقدية أو سلفة، أنشئ معاملة جديدة ليؤكدها الطرف الآخر.
               </p>
               <Link
                 href="/app/new"
@@ -109,7 +109,7 @@ export default async function AppHome() {
                   <Avatar id={other.id} name={other.full_name} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-xs font-semibold text-brand">
-                      {dispute ? "⚠ متنازع عليها" : "بانتظارك"}
+                      {dispute ? "⚠ متنازع عليها" : "بانتظار إجرائك"}
                     </span>
                     <span className="truncate font-semibold">
                       {TURN_TEXT[turn](firstName(other.full_name))}
@@ -135,7 +135,7 @@ export default async function AppHome() {
         <section aria-labelledby="loans" className="flex flex-col gap-2">
           <h2 id="loans" className="text-lg font-bold">سلف مفتوحة</h2>
           {openLoans.length === 0 && (
-            <p className="rounded-2xl bg-ok-bg p-4 text-center text-sm text-ok-ink">كل السلف انسدّت ✓</p>
+            <p className="rounded-2xl bg-ok-bg p-4 text-center text-sm text-ok-ink">تم سداد جميع السلف ✓</p>
           )}
           <div className="grid gap-2 md:grid-cols-2">
             {openLoans.map((l) => {
@@ -156,13 +156,13 @@ export default async function AppHome() {
                     {l.overdue ? (
                       <span className="rounded-full bg-warn-bg px-2.5 py-0.5 text-xs font-semibold text-minus">متأخرة</span>
                     ) : l.pending ? (
-                      <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-brand">دفعة بالطريق</span>
+                      <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-brand">دفعة قيد التأكيد</span>
                     ) : (
                       <span className="text-xs text-muted">{l.loan.due_date ? `السداد ${fmtDay(l.loan.due_date)}` : l.loan.reason}</span>
                     )}
                   </span>
                   <span className="flex items-baseline justify-between">
-                    <span className="text-sm text-muted">باقي من {formatKD(l.loan.amount_fils)}</span>
+                    <span className="text-sm text-muted">المتبقي من {formatKD(l.loan.amount_fils)}</span>
                     <span className="text-xl font-bold" dir="ltr">
                       {formatKD(l.open)} <small className="text-xs">د.ك</small>
                     </span>
@@ -179,7 +179,7 @@ export default async function AppHome() {
           </div>
           {doneLoans.length > 0 && (
             <details className="rounded-2xl border border-line p-3 text-sm">
-              <summary className="cursor-pointer font-semibold">سلف منتهية ({doneLoans.length})</summary>
+              <summary className="cursor-pointer font-semibold">سلف مسددة ({doneLoans.length})</summary>
               <ul className="mt-2 flex flex-col">
                 {doneLoans.map((l) => (
                   <li key={l.loan.id}>
@@ -210,7 +210,7 @@ export default async function AppHome() {
         </div>
         {recent.length === 0 ? (
           <p className="rounded-2xl bg-surface p-5 text-center text-sm text-muted">
-            لسا ما في معاملات. أول وصل إلك رح يطلع هون.
+            لا توجد معاملات بعد. سيظهر إيصالك الأول هنا.
           </p>
         ) : (
           <div className="flex flex-col">
