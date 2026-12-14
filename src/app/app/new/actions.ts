@@ -7,7 +7,7 @@ import { errorMessage } from "@/lib/errors";
 import { parseKD } from "@/lib/money";
 
 export type PersonResult =
-  | { found: true; id: string; full_name: string; email: string; member_since: string; dealt_before: boolean }
+  | { found: true; id: string; full_name: string; email: string | null; member_since: string; dealt_before: boolean }
   | { found: false; error: string };
 
 export async function lookupPerson(email: string): Promise<PersonResult> {

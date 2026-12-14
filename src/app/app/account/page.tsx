@@ -4,11 +4,17 @@ import { requireUser } from "@/lib/auth";
 import { signOut } from "@/app/(auth)/actions";
 import { Avatar } from "@/components/Avatar";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { EmailOrGuest } from "@/components/GuestBadge";
+import { SaveGuest, SetPassword } from "@/components/SaveGuest";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "حسابي" };
 
 export default async function AccountPage() {
   const user = await requireUser();
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  const needsPassword = !user.isGuest && auth.user?.user_metadata?.needs_password === true;
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-5">
       <h1 className="text-2xl font-bold">حسابي</h1>
@@ -16,11 +22,12 @@ export default async function AccountPage() {
         <Avatar id={user.id} name={user.fullName} size={56} />
         <span className="flex min-w-0 flex-col">
           <span className="text-lg font-bold">{user.fullName}</span>
-          <span dir="ltr" className="truncate text-start text-sm text-muted">
-            {user.email}
-          </span>
+          <EmailOrGuest email={user.email} className="text-sm" />
         </span>
       </div>
+      {user.isGuest && <SaveGuest />}
+      {needsPassword && <SetPassword />}
+      {!user.isGuest && (
       <Link
         href="/app/me"
         className="flex h-14 items-center justify-between rounded-2xl border border-line px-4 hover:bg-surface"
@@ -28,6 +35,7 @@ export default async function AccountPage() {
         <span className="font-semibold">كودي الشخصي (QR)</span>
         <span className="text-sm text-muted">صاحبك بيصوّره بدل ما يكتب إيميلك</span>
       </Link>
+      )}
       <div className="flex items-center justify-between rounded-2xl border border-line p-4">
         <span>الوضع الغامق</span>
         <ThemeToggle />

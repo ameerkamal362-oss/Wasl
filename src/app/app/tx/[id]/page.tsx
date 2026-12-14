@@ -10,6 +10,7 @@ import { LiveRefresh } from "@/components/LiveRefresh";
 import { ShareReceipt } from "@/components/ShareReceipt";
 import { KIND_LABEL } from "@/components/TxRow";
 import { TxActions } from "./TxActions";
+import { EmailOrGuest } from "@/components/GuestBadge";
 
 export const metadata: Metadata = { title: "المعاملة" };
 
@@ -151,7 +152,8 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
           اكبس «سلّمت» وإنت بتعطيه الفلوس. ما تترك الكاش قبل ما يطلعلك:{" "}
           <b>{otherFirst} أكّد الاستلام</b>
           <span className="mt-2 block text-xs text-muted">
-            تأكد إن اللي قدامك هو <b>{other.full_name}</b> (<span dir="ltr">{other.email}</span>)
+            تأكد إن اللي قدامك هو <b>{other.full_name}</b>{" "}
+            {other.email ? <>(<span dir="ltr">{other.email}</span>)</> : "(ضيف بدون إيميل، تأكد منه بعينك)"}
           </span>
         </p>
       )}
@@ -257,13 +259,11 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
   );
 }
 
-function PersonCell({ name, email }: { name: string; email: string }) {
+function PersonCell({ name, email }: { name: string; email: string | null }) {
   return (
     <span className="flex flex-col">
       <span>{name}</span>
-      <span dir="ltr" className="text-xs text-muted">
-        {email}
-      </span>
+      <EmailOrGuest email={email} className="text-xs" />
     </span>
   );
 }

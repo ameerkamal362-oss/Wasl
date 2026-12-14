@@ -9,6 +9,7 @@ import { amountWords, formatKD } from "@/lib/money";
 import { firstName, fmtDate } from "@/lib/format";
 import { ClaimButton } from "./ClaimButton";
 import { DeclineClaim } from "./DeclineClaim";
+import { GuestStart } from "./GuestStart";
 
 export const metadata: Metadata = {
   title: "معاملة عبر وصل",
@@ -89,12 +90,18 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
       <Shell>
         <div className="flex flex-col items-center gap-2 rounded-3xl bg-surface p-6 text-center">
           <p className="text-xl font-bold">{line}</p>
-          <p className="text-sm text-muted">ادخل عشان تشوف المبلغ وتأكد. التفاصيل بتبين بعد الدخول بس.</p>
+          <p className="text-sm text-muted">كمّل عشان تشوف المبلغ وتأكد. التفاصيل بتبين بعد ما تدخل بس.</p>
+        </div>
+        <GuestStart next={next} />
+        <div className="flex items-center gap-3 text-xs text-muted">
+          <span className="h-px flex-1 bg-line" />
+          أو عندك حساب؟
+          <span className="h-px flex-1 bg-line" />
         </div>
         {googleEnabled && <GoogleButton next={next} />}
         <Link
           href={`/login?next=${encodeURIComponent(next)}`}
-          className="flex h-13 items-center justify-center rounded-2xl bg-brand font-semibold text-brand-ink"
+          className="flex h-12 items-center justify-center rounded-2xl border-2 border-brand font-semibold text-brand"
         >
           دخول بالإيميل
         </Link>
@@ -102,7 +109,7 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
           href={`/signup?next=${encodeURIComponent(next)}`}
           className="flex h-12 items-center justify-center rounded-2xl border border-line font-semibold"
         >
-          ما عندي حساب: أنشئ حساب مجاني
+          أنشئ حساب بالإيميل
         </Link>
       </Shell>
     );

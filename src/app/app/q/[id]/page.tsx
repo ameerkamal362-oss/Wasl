@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requestOrigin } from "@/lib/origin";
 import { amountWords, formatKD } from "@/lib/money";
 import { Avatar } from "@/components/Avatar";
+import { EmailOrGuest } from "@/components/GuestBadge";
 import { DECLINE_LABEL, isDeclineReason } from "@/lib/claim";
 import { firstName, fmtTime } from "@/lib/format";
 import { ClaimLive } from "./ClaimLive";
@@ -31,7 +32,7 @@ type Watch = {
   decline_reason?: string | null;
   declined_at?: string | null;
   viewed_at?: string | null;
-  viewer?: { id: string; full_name: string; email: string } | null;
+  viewer?: { id: string; full_name: string; email: string | null } | null;
 };
 
 export default async function ClaimQrPage({ params }: PageProps<"/app/q/[id]">) {
@@ -90,9 +91,7 @@ export default async function ClaimQrPage({ params }: PageProps<"/app/q/[id]">) 
           <Avatar id={viewer.id} name={viewer.full_name} size={44} />
           <span className="flex min-w-0 flex-1 flex-col">
             <b>{firstName(viewer.full_name)} فتح الكود وعم يراجع</b>
-            <span dir="ltr" className="truncate text-start text-xs text-muted">
-              {viewer.email}
-            </span>
+            <EmailOrGuest email={viewer.email} className="text-xs" />
           </span>
         </div>
       )}

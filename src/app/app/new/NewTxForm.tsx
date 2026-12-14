@@ -3,6 +3,7 @@
 import { useActionState, useCallback, useState, useTransition } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
+import { EmailOrGuest } from "@/components/GuestBadge";
 import { QrScanner } from "@/components/QrScanner";
 import { amountWords, parseKD } from "@/lib/money";
 import { createTx, lookupByCode, lookupPerson, type PersonResult } from "./actions";
@@ -220,9 +221,7 @@ export function NewTxForm({
               <Avatar id={person.id} name={person.full_name} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="font-semibold">{person.full_name}</span>
-                <span dir="ltr" className="truncate text-start text-sm text-muted">
-                  {person.email}
-                </span>
+                <EmailOrGuest email={person.email} className="text-sm" />
               </span>
               <button
                 type="button"

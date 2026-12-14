@@ -22,7 +22,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
           </Link>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link href="/app/account" aria-label="حسابي" title={user.email}>
+            <Link href="/app/account" aria-label="حسابي" title={user.email ?? "ضيف"}>
               <Avatar id={user.id} name={user.fullName} size={40} />
             </Link>
           </div>

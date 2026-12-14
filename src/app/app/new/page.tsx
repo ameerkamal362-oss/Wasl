@@ -4,12 +4,25 @@ import { getPinStatus, requireUser } from "@/lib/auth";
 import { counterpart, listMyTx } from "@/lib/tx";
 import { NewTxForm, type RecentPerson } from "./NewTxForm";
 import { lookupByCode } from "./actions";
+import { SaveGuest } from "@/components/SaveGuest";
 
 export const metadata: Metadata = { title: "معاملة جديدة" };
 
 export default async function NewTxPage({ searchParams }: PageProps<"/app/new">) {
   const [user, pin] = await Promise.all([requireUser(), getPinStatus()]);
   if (!pin.has_pin) redirect("/app/pin");
+  if (user.isGuest) {
+    return (
+      <div className="mx-auto flex max-w-lg flex-col gap-5">
+        <h1 className="text-2xl font-bold">معاملة جديدة</h1>
+        <p className="rounded-2xl bg-surface p-4 leading-7">
+          حساب الضيف بيقدر <b>يأكد أو يرفض</b> المعاملات اللي بتنبعتله بس. عشان تعمل معاملات إنت، ضيف إيميلك وبيصير
+          حسابك عادي بنفس الوصولات.
+        </p>
+        <SaveGuest />
+      </div>
+    );
+  }
 
   // Recent people: one tap instead of typing an email.
   const txs = await listMyTx();

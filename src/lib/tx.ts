@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type TxKind = "cash" | "loan" | "repayment";
 export type TxStatus = "pending" | "confirmed" | "rejected" | "disputed" | "cancelled";
-export type Person = { id: string; full_name: string; email: string };
+export type Person = { id: string; full_name: string; email: string | null };
 
 export type Tx = {
   id: string;
