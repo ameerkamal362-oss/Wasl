@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { getPinStatus, requireUser } from "@/lib/auth";
 import { counterpart, getLoan, getTrustStats, getTx, myTurn, type Tx } from "@/lib/tx";
 import { amountWords, formatKD } from "@/lib/money";
-import { firstName, fmtDateTime, fmtTime, hoursSince, receiptNo } from "@/lib/format";
+import { firstName, fmtDateTime, fmtDay, fmtTime, hoursSince, receiptNo } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { ShareReceipt } from "@/components/ShareReceipt";
@@ -86,7 +86,7 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
   const headline =
     tx.kind === "repayment"
       ? iPay
-        ? `إنت بترجّع لـ ${otherFirst}`
+        ? `إنت بترجّع ل${otherFirst}`
         : `${otherFirst} بيرجّعلك`
       : tx.kind === "loan"
       ? iPay
@@ -152,7 +152,7 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
         <span className="text-sm text-muted">
           {KIND_LABEL[tx.kind]} · {tx.reason} · {fmtDateTime(tx.created_at)}
         </span>
-        {tx.due_date && <span className="text-sm text-muted">موعد السداد: {tx.due_date}</span>}
+        {tx.due_date && <span className="text-sm text-muted">موعد السداد: {fmtDay(tx.due_date)}</span>}
       </section>
 
       {loan && <LoanPanel s={loan.summary} repayments={loan.repayments} otherFirst={otherFirst} />}

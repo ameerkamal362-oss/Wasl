@@ -152,7 +152,7 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
         : `بتسلّف ${name}`
       : iReceive
         ? `${name} بيسلّمك كاش`
-        : `بتدفع لـ ${name} كاش`;
+        : `بتدفع ل${name} كاش`;
 
   return (
     <Shell>

@@ -29,3 +29,6 @@ export const firstName = (full: string) => full.trim().split(/\s+/)[0] ?? full;
 export function hoursSince(iso: string) {
   return (Date.now() - new Date(iso).getTime()) / 36e5;
 }
+
+/** "2026-12-20" (a due date) -> "20 ديسمبر 2026". */
+export const fmtDay = (ymd: string) => fmtDate(`${ymd}T12:00:00Z`);

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { LoanSummary, Tx } from "@/lib/tx";
 import { formatKD } from "@/lib/money";
-import { fmtDate, receiptNo } from "@/lib/format";
+import { fmtDate, fmtDay, receiptNo } from "@/lib/format";
 import { RepayForm } from "./RepayForm";
 
 const STATUS: Record<Tx["status"], { text: string; cls: string }> = {
@@ -22,10 +22,10 @@ export function LoanPanel({ s, repayments, otherFirst }: { s: LoanSummary; repay
       <div className={`flex flex-col gap-3 rounded-3xl p-5 ${done ? "bg-[#15803D] text-white" : "bg-brand text-brand-ink"}`}>
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm opacity-90">
-            {done ? `${otherFirst} رجّع كل المبلغ` : iLent ? `باقي عند ${otherFirst}` : `باقي عليك لـ ${otherFirst}`}
+            {done ? `${otherFirst} رجّع كل المبلغ` : iLent ? `باقي عند ${otherFirst}` : `باقي عليك ل${otherFirst}`}
           </span>
           <span className={`rounded-full px-3 py-1 text-xs ${overdue ? "bg-[#FEF3F2] font-semibold text-[#B42318]" : "bg-current/15"}`}>
-            {done ? "✓ انسدّت بالكامل" : overdue ? "متأخرة" : loan.due_date ? `السداد ${loan.due_date}` : "بدون موعد"}
+            {done ? "✓ انسدّت بالكامل" : overdue ? "متأخرة" : loan.due_date ? `السداد ${fmtDay(loan.due_date)}` : "بدون موعد"}
           </span>
         </div>
         <span className="text-4xl leading-none font-bold" dir="ltr">

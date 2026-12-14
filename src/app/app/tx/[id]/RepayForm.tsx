@@ -61,7 +61,7 @@ export function RepayForm({ loanId, open, otherName, iLent }: Props) {
 
   return (
     <section aria-label="دفعة سداد" className="flex flex-col gap-3 rounded-3xl border border-line p-4">
-      <p className="font-semibold">{iLent ? `قديش رجّعلك ${otherName}؟` : `قديش بترجّع لـ ${otherName}؟`}</p>
+      <p className="font-semibold">{iLent ? `قديش رجّعلك ${otherName}؟` : `قديش بترجّع ل${otherName}؟`}</p>
       <div className="flex flex-wrap gap-2">
         {chip("all", `كل الباقي · ${formatKD(open)}`)}
         {open > 1 && chip("half", `النص · ${formatKD(half)}`)}
@@ -93,7 +93,7 @@ export function RepayForm({ loanId, open, otherName, iLent }: Props) {
       )}
       {valid && (
         <p className="rounded-2xl bg-surface p-3 text-sm leading-7">
-          {iLent ? `${otherName} بيرجّعلك` : `إنت بترجّع لـ ${otherName}`} <b dir="ltr">{formatKD(amount!)}</b> د.ك
+          {iLent ? `${otherName} بيرجّعلك` : `إنت بترجّع ل${otherName}`} <b dir="ltr">{formatKD(amount!)}</b> د.ك
           <br />
           الباقي بعدها: <b dir="ltr">{formatKD(open - amount!)}</b> د.ك
         </p>
@@ -109,7 +109,7 @@ export function RepayForm({ loanId, open, otherName, iLent }: Props) {
         disabled={!valid || pending}
         className="h-14 rounded-2xl bg-brand text-lg font-bold text-brand-ink disabled:opacity-50"
       >
-        {pending ? "لحظة..." : iLent ? `ابعت الطلب لـ ${otherName}` : "كمّل للتسليم"}
+        {pending ? "لحظة..." : iLent ? `ابعت الطلب ل${otherName}` : "كمّل للتسليم"}
       </button>
       <p className="text-center text-xs text-muted">
         {iLent

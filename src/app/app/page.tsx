@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getPinStatus, requireUser } from "@/lib/auth";
 import { balances, counterpart, listMyTx, loanSummaries, myTurn } from "@/lib/tx";
 import { formatKD } from "@/lib/money";
-import { firstName } from "@/lib/format";
+import { firstName, fmtDay } from "@/lib/format";
 import { Avatar } from "@/components/Avatar";
 import { TxRow } from "@/components/TxRow";
 import { LiveRefresh } from "@/components/LiveRefresh";
@@ -158,7 +158,7 @@ export default async function AppHome() {
                     ) : l.pending ? (
                       <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-brand">دفعة بالطريق</span>
                     ) : (
-                      <span className="text-xs text-muted">{l.loan.due_date ? `السداد ${l.loan.due_date}` : l.loan.reason}</span>
+                      <span className="text-xs text-muted">{l.loan.due_date ? `السداد ${fmtDay(l.loan.due_date)}` : l.loan.reason}</span>
                     )}
                   </span>
                   <span className="flex items-baseline justify-between">
