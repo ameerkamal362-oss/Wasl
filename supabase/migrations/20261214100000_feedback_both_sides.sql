@@ -4,9 +4,7 @@
 -- 3) Before any cash moves, either side can cancel with a reason, and the other side sees it.
 -- 4) Events stream live so a toast can show the other side's action anywhere in the app.
 
-alter table public.claim_requests drop constraint claim_requests_status_check;
-alter table public.claim_requests add constraint claim_requests_status_check
-  check (status in ('open', 'claimed', 'cancelled', 'declined'));
+-- A declined claim keeps status 'cancelled' and has declined_by/decline_reason set.
 alter table public.claim_requests
   add column viewed_by uuid references public.profiles (id),
   add column viewed_at timestamptz,
@@ -15,19 +13,17 @@ alter table public.claim_requests
   add column decline_reason text
     check (decline_reason in ('not_me', 'wrong_amount', 'wrong_reason', 'changed_mind'));
 
--- The viewer can see the claim they opened (for their own "declined" screen).
-drop policy "Creator and claimer see the claim" on public.claim_requests;
-create policy "Creator, claimer and viewer see the claim"
+-- The viewer can also see the claim they opened (policies add up with the existing one).
+create policy "Viewer sees the claim"
   on public.claim_requests for select to authenticated
-  using ((select auth.uid()) in (creator_id, claimed_by, viewed_by, declined_by));
+  using ((select auth.uid()) in (viewed_by, declined_by));
 
 alter table public.transactions
   add column cancelled_by uuid references public.profiles (id),
   add column cancel_reason text check (char_length(cancel_reason) <= 200);
 
 -- claim_details now records who is looking (latest viewer wins) and knows "declined".
-drop function public.claim_details(text);
-create function public.claim_details(p_token text)
+create or replace function public.claim_details(p_token text)
 returns jsonb
 language plpgsql
 volatile
@@ -61,7 +57,10 @@ begin
     'amount_fils', v_c.amount_fils,
     'reason', v_c.reason,
     'due_date', v_c.due_date,
-    'status', case when v_c.status = 'open' and v_c.expires_at <= now() then 'expired' else v_c.status end,
+    'status', case
+      when v_c.declined_by is not null then 'declined'
+      when v_c.status = 'open' and v_c.expires_at <= now() then 'expired'
+      else v_c.status end,
     'is_creator', v_c.creator_id = v_uid,
     'claimed_by_me', v_c.claimed_by = v_uid,
     'declined_by_me', v_c.declined_by = v_uid,
@@ -102,20 +101,20 @@ begin
   if v_c.creator_id = v_uid then
     return jsonb_build_object('ok', false, 'error', 'own_claim');
   end if;
-  if v_c.status = 'declined' and v_c.declined_by = v_uid then
+  if v_c.declined_by = v_uid then
     return jsonb_build_object('ok', true);
   end if;
   if v_c.status = 'claimed' then
     return jsonb_build_object('ok', false, 'error', 'claim_taken');
   end if;
-  if v_c.status in ('cancelled', 'declined') then
+  if v_c.status = 'cancelled' then
     return jsonb_build_object('ok', false, 'error', 'claim_cancelled');
   end if;
   if v_c.expires_at <= now() then
     return jsonb_build_object('ok', false, 'error', 'claim_expired');
   end if;
   update public.claim_requests
-    set status = 'declined', declined_by = v_uid, declined_at = now(), decline_reason = p_reason,
+    set status = 'cancelled', declined_by = v_uid, declined_at = now(), decline_reason = p_reason,
         viewed_by = v_uid, viewed_at = coalesce(viewed_at, now())
     where id = v_c.id;
   return jsonb_build_object('ok', true);
@@ -125,8 +124,7 @@ revoke execute on function public.decline_claim(text, text) from public, anon;
 grant execute on function public.decline_claim(text, text) to authenticated;
 
 -- Cancel: before "سلّمت" either side may back out (with a reason); after it, only the payer.
-drop function public.cancel_transaction(uuid, text);
-create function public.cancel_transaction(p_id uuid, p_pin text, p_reason text default null)
+create function public.cancel_transaction(p_id uuid, p_pin text, p_reason text)
 returns jsonb
 language plpgsql
 security definer
@@ -167,5 +165,13 @@ end;
 $$;
 revoke execute on function public.cancel_transaction(uuid, text, text) from public, anon;
 grant execute on function public.cancel_transaction(uuid, text, text) to authenticated;
+
+-- The old two-argument version now follows the same rules.
+create or replace function public.cancel_transaction(p_id uuid, p_pin text)
+returns jsonb
+language sql
+security definer
+set search_path = ''
+as $$ select public.cancel_transaction(p_id, p_pin, null::text) $$;
 
 alter publication supabase_realtime add table public.transaction_events;
