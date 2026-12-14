@@ -97,7 +97,10 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
 
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-5">
-      <LiveRefresh txId={tx.id} />
+      <LiveRefresh
+        txId={tx.id}
+        poll={tx.status === "pending" || tx.status === "disputed" ? 4000 : undefined}
+      />
       <div className="flex items-center gap-3">
         <Link
           href="/app"

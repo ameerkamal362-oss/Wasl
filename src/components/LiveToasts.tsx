@@ -49,7 +49,10 @@ export function LiveToasts({ me }: { me: string }) {
       router.refresh();
     };
 
-    const channel = supabase
+    let channel: ReturnType<typeof supabase.channel> | undefined;
+    let closed = false;
+    const join = () => {
+    channel = supabase
       .channel(`toasts-${me}`)
       .on(
         "postgres_changes",
@@ -89,9 +92,13 @@ export function LiveToasts({ me }: { me: string }) {
         },
       )
       .subscribe();
+    };
+    // The socket must carry my session token, or RLS hides every event.
+    supabase.realtime.setAuth().then(() => !closed && join());
 
     return () => {
-      supabase.removeChannel(channel);
+      closed = true;
+      if (channel) supabase.removeChannel(channel);
     };
   }, [me, router]);
 
