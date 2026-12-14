@@ -123,6 +123,34 @@ $$;
 revoke execute on function public.decline_claim(text, text) from public, anon;
 grant execute on function public.decline_claim(text, text) to authenticated;
 
+-- What the creator sees on the QR screen: who is looking, who declined and why.
+create function public.claim_watch(p_id uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((
+    select jsonb_build_object(
+      'found', true,
+      'status', case
+        when c.declined_by is not null then 'declined'
+        when c.status = 'open' and c.expires_at <= now() then 'expired'
+        else c.status end,
+      'transaction_id', c.transaction_id,
+      'decline_reason', c.decline_reason,
+      'declined_at', c.declined_at,
+      'viewed_at', c.viewed_at,
+      'viewer', case when v.id is null then null
+        else jsonb_build_object('id', v.id, 'full_name', v.full_name, 'email', v.email) end)
+    from public.claim_requests c
+    left join public.profiles v on v.id = coalesce(c.declined_by, c.viewed_by)
+    where c.id = p_id and c.creator_id = auth.uid()), jsonb_build_object('found', false));
+$$;
+revoke execute on function public.claim_watch(uuid) from public, anon;
+grant execute on function public.claim_watch(uuid) to authenticated;
+
 -- Cancel: before "سلّمت" either side may back out (with a reason); after it, only the payer.
 create function public.cancel_transaction(p_id uuid, p_pin text, p_reason text)
 returns jsonb
