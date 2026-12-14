@@ -156,3 +156,62 @@ export function balances(txs: Tx[], me: string): Balance & { perPerson: Map<stri
   }
   return { owedToMe, iOwe, perPerson };
 }
+
+// ------------------------------------------------------------ loans
+
+/** Today's date in Kuwait as YYYY-MM-DD, to compare with due dates. */
+export function kuwaitToday(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuwait" }).format(new Date());
+}
+
+export type LoanSummary = {
+  loan: Tx;
+  repaid: number;
+  open: number;
+  /** A repayment waiting for سلّمت/استلمت, if any. */
+  pending: Tx | null;
+  overdue: boolean;
+  iLent: boolean;
+  other: Person;
+};
+
+function summarize(loan: Tx, repayments: Tx[], me: string, today: string): LoanSummary {
+  const mine = repayments.filter((r) => r.parent_id === loan.id);
+  const repaid = mine.filter((r) => r.status === "confirmed").reduce((s, r) => s + r.amount_fils, 0);
+  const open = Math.max(0, loan.amount_fils - repaid);
+  return {
+    loan,
+    repaid,
+    open,
+    pending: mine.find((r) => r.status === "pending" || r.status === "disputed") ?? null,
+    overdue: open > 0 && !!loan.due_date && loan.due_date < today,
+    iLent: loan.payer_id === me,
+    other: counterpart(loan, me),
+  };
+}
+
+/** My confirmed loans with what's left: overdue first, then nearest due date. */
+export function loanSummaries(txs: Tx[], me: string): LoanSummary[] {
+  const today = kuwaitToday();
+  const repayments = txs.filter((t) => t.kind === "repayment");
+  return txs
+    .filter((t) => t.kind === "loan" && t.status === "confirmed")
+    .map((l) => summarize(l, repayments, me, today))
+    .sort((a, b) => {
+      if (a.overdue !== b.overdue) return a.overdue ? -1 : 1;
+      return (a.loan.due_date ?? "9999") < (b.loan.due_date ?? "9999") ? -1 : 1;
+    });
+}
+
+/** One loan with all its repayments, oldest first. */
+export const getLoan = cache(async (loanId: string, me: string) => {
+  if (!/^[0-9a-f-]{36}$/i.test(loanId)) return null;
+  const supabase = await createClient();
+  const [loan, reps] = await Promise.all([
+    supabase.from("transactions").select(SELECT).eq("id", loanId).eq("kind", "loan").maybeSingle(),
+    supabase.from("transactions").select(SELECT).eq("parent_id", loanId).order("created_at"),
+  ]);
+  if (!loan.data) return null;
+  const repayments = (reps.data ?? []) as unknown as Tx[];
+  return { summary: summarize(loan.data as unknown as Tx, repayments, me, kuwaitToday()), repayments };
+});

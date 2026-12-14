@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getPinStatus, requireUser } from "@/lib/auth";
-import { balances, counterpart, listMyTx, myTurn } from "@/lib/tx";
+import { balances, counterpart, listMyTx, loanSummaries, myTurn } from "@/lib/tx";
 import { formatKD } from "@/lib/money";
 import { firstName } from "@/lib/format";
 import { Avatar } from "@/components/Avatar";
@@ -38,6 +38,9 @@ export default async function AppHome() {
     if (t.payer_id === user.id) cashPaid += t.amount_fils;
     else cashReceived += t.amount_fils;
   }
+  const loans = loanSummaries(txs, user.id);
+  const openLoans = loans.filter((l) => l.open > 0);
+  const doneLoans = loans.filter((l) => l.open === 0);
   const todo = txs.filter((t) => myTurn(t, user.id));
   const recent = txs.filter((t) => !myTurn(t, user.id)).slice(0, 8);
 
@@ -127,6 +130,74 @@ export default async function AppHome() {
           )}
         </div>
       </section>
+
+      {loans.length > 0 && (
+        <section aria-labelledby="loans" className="flex flex-col gap-2">
+          <h2 id="loans" className="text-lg font-bold">سلف مفتوحة</h2>
+          {openLoans.length === 0 && (
+            <p className="rounded-2xl bg-ok-bg p-4 text-center text-sm text-ok-ink">كل السلف انسدّت ✓</p>
+          )}
+          <div className="grid gap-2 md:grid-cols-2">
+            {openLoans.map((l) => {
+              const pct = Math.round(((l.loan.amount_fils - l.open) / l.loan.amount_fils) * 100);
+              return (
+                <Link
+                  key={l.loan.id}
+                  href={`/app/tx/${l.loan.id}`}
+                  className={`flex flex-col gap-2 rounded-2xl border p-4 ${l.overdue ? "border-minus bg-warn-bg/40" : "border-line"}`}
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="font-bold">
+                      {firstName(l.other.full_name)}{" "}
+                      <span className={`text-xs font-semibold ${l.iLent ? "text-brand" : "text-minus"}`}>
+                        · {l.iLent ? "لك" : "عليك"}
+                      </span>
+                    </span>
+                    {l.overdue ? (
+                      <span className="rounded-full bg-warn-bg px-2.5 py-0.5 text-xs font-semibold text-minus">متأخرة</span>
+                    ) : l.pending ? (
+                      <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-brand">دفعة بالطريق</span>
+                    ) : (
+                      <span className="text-xs text-muted">{l.loan.due_date ? `السداد ${l.loan.due_date}` : l.loan.reason}</span>
+                    )}
+                  </span>
+                  <span className="flex items-baseline justify-between">
+                    <span className="text-sm text-muted">باقي من {formatKD(l.loan.amount_fils)}</span>
+                    <span className="text-xl font-bold" dir="ltr">
+                      {formatKD(l.open)} <small className="text-xs">د.ك</small>
+                    </span>
+                  </span>
+                  <span className="h-2 rounded-full bg-surface" aria-hidden="true">
+                    <span
+                      className={`block h-2 rounded-full ${l.overdue ? "bg-minus" : "bg-brand"}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+          {doneLoans.length > 0 && (
+            <details className="rounded-2xl border border-line p-3 text-sm">
+              <summary className="cursor-pointer font-semibold">سلف منتهية ({doneLoans.length})</summary>
+              <ul className="mt-2 flex flex-col">
+                {doneLoans.map((l) => (
+                  <li key={l.loan.id}>
+                    <Link href={`/app/tx/${l.loan.id}`} className="flex justify-between border-b border-line py-2">
+                      <span>
+                        {firstName(l.other.full_name)} · {l.loan.reason}
+                      </span>
+                      <span className="text-ok-ink">
+                        <b dir="ltr">{formatKD(l.loan.amount_fils)}</b> ✓
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="recent" className="flex flex-col gap-2">
         <div className="flex items-center justify-between">

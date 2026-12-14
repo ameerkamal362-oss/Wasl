@@ -83,3 +83,27 @@ export async function objectTx(id: string, reason: string, pin: string): Promise
   revalidatePath("/app", "layout");
   return result(data, error);
 }
+
+/** Start a repayment on a confirmed loan; the borrower then taps «سلّمت», the lender «استلمت». */
+export async function createRepayment(loanId: string, amountFils: number): Promise<ActionResult & { id?: string }> {
+  if (!validId(loanId) || !Number.isSafeInteger(amountFils) || amountFils <= 0) {
+    return { ok: false, error: errorMessage("amount_invalid") };
+  }
+  const supabase = await createClient();
+  const { data: loan } = await supabase.from("transactions").select("reason").eq("id", loanId).maybeSingle();
+  const reason = `سداد: ${(loan?.reason as string | undefined) ?? "سلفة"}`.slice(0, 120);
+  const { data, error } = await supabase.rpc("create_transaction", {
+    p_kind: "repayment",
+    p_counterparty: null,
+    p_i_am_payer: false,
+    p_amount_fils: amountFils,
+    p_reason: reason,
+    p_due_date: null,
+    p_parent_id: loanId,
+  });
+  revalidatePath("/app", "layout");
+  const r = data as { ok: boolean; id?: string; error?: string; open_fils?: number } | null;
+  if (error || !r) return { ok: false, error: errorMessage(null) };
+  if (!r.ok) return { ok: false, error: errorMessage(r.error) };
+  return { ok: true, id: r.id };
+}

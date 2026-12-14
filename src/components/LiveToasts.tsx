@@ -60,6 +60,23 @@ export function LiveToasts({ me }: { me: string }) {
         async ({ new: e }) => {
           const ev = e as { id: number; transaction_id: string; actor_id: string; event: string; note: string | null };
           if (ev.actor_id === me) return;
+          if (ev.event === "created") {
+            // Repayments are started from the loan page, so tell the other side right away.
+            const { data: t } = await supabase
+              .from("transactions")
+              .select("kind, amount_fils")
+              .eq("id", ev.transaction_id)
+              .maybeSingle();
+            if (t?.kind !== "repayment") return;
+            const kd = (Number(t.amount_fils) / 1000).toFixed(3);
+            push({
+              key: `e${ev.id}`,
+              text: `${await nameOf(ev.actor_id)} طلب دفعة سداد ${kd} د.ك`,
+              href: `/app/tx/${ev.transaction_id}`,
+              tone: "info",
+            });
+            return;
+          }
           const what = EVENT_TEXT[ev.event];
           if (!what) return;
           push({

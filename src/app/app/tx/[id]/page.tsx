@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getPinStatus, requireUser } from "@/lib/auth";
-import { counterpart, getTrustStats, getTx, myTurn, type Tx } from "@/lib/tx";
+import { counterpart, getLoan, getTrustStats, getTx, myTurn, type Tx } from "@/lib/tx";
 import { amountWords, formatKD } from "@/lib/money";
 import { firstName, fmtDateTime, fmtTime, hoursSince, receiptNo } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -12,6 +12,7 @@ import { KIND_LABEL } from "@/components/TxRow";
 import { TxActions } from "./TxActions";
 import { EmailOrGuest } from "@/components/GuestBadge";
 import { TrustLine } from "@/components/TrustLine";
+import { LoanPanel } from "./LoanPanel";
 
 export const metadata: Metadata = { title: "المعاملة" };
 
@@ -76,10 +77,18 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
   const otherFirst = firstName(other.full_name);
   const turn = myTurn(tx, me);
   const nameOf = (uid: string) => (uid === me ? "إنت" : firstName(other.full_name));
-  const stats = await getTrustStats(other.id);
+  const [stats, loan, parent] = await Promise.all([
+    getTrustStats(other.id),
+    tx.kind === "loan" && tx.status === "confirmed" ? getLoan(tx.id, me) : null,
+    tx.kind === "repayment" && tx.parent_id ? getLoan(tx.parent_id, me) : null,
+  ]);
 
   const headline =
-    tx.kind === "loan"
+    tx.kind === "repayment"
+      ? iPay
+        ? `إنت بترجّع لـ ${otherFirst}`
+        : `${otherFirst} بيرجّعلك`
+      : tx.kind === "loan"
       ? iPay
         ? `إنت بتسلّف ${otherFirst}`
         : `${otherFirst} بيسلّفك`
@@ -145,6 +154,30 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
         </span>
         {tx.due_date && <span className="text-sm text-muted">موعد السداد: {tx.due_date}</span>}
       </section>
+
+      {loan && <LoanPanel s={loan.summary} repayments={loan.repayments} otherFirst={otherFirst} />}
+
+      {parent && (
+        <Link
+          href={`/app/tx/${parent.summary.loan.id}`}
+          className="flex items-center justify-between gap-3 rounded-2xl border border-line p-4 text-sm"
+        >
+          <span className="flex flex-col">
+            <span className="font-semibold">سداد من سلفة «{parent.summary.loan.reason}»</span>
+            <span className="text-muted">
+              السلفة <b dir="ltr">{formatKD(parent.summary.loan.amount_fils)}</b> · الباقي{" "}
+              {tx.status === "confirmed" ? "هلأ" : "قبل هالدفعة"} <b dir="ltr">{formatKD(parent.summary.open)}</b>
+              {tx.status === "pending" && (
+                <>
+                  {" "}
+                  · بعدها <b dir="ltr">{formatKD(Math.max(0, parent.summary.open - tx.amount_fils))}</b>
+                </>
+              )}
+            </span>
+          </span>
+          <span className="shrink-0 font-semibold text-brand">السلفة ←</span>
+        </Link>
+      )}
 
       {tx.status === "pending" && <TrustLine stats={stats} name={otherFirst} />}
 
