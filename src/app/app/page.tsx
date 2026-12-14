@@ -25,6 +25,19 @@ export default async function AppHome() {
   const txs = await listMyTx();
   const { owedToMe, iOwe } = balances(txs, user.id);
   const net = owedToMe - iOwe;
+
+  // Cash payments settle on the spot, so they are not debts. Show them as this month's totals.
+  const monthKey = (iso: string) =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuwait", year: "numeric", month: "2-digit" }).format(new Date(iso));
+  const thisMonth = monthKey(new Date().toISOString());
+  let cashPaid = 0;
+  let cashReceived = 0;
+  for (const t of txs) {
+    if (t.kind !== "cash" || t.status !== "confirmed" || !t.confirmed_at) continue;
+    if (monthKey(t.confirmed_at) !== thisMonth) continue;
+    if (t.payer_id === user.id) cashPaid += t.amount_fils;
+    else cashReceived += t.amount_fils;
+  }
   const todo = txs.filter((t) => myTurn(t, user.id));
   const recent = txs.filter((t) => !myTurn(t, user.id)).slice(0, 8);
 
@@ -37,13 +50,13 @@ export default async function AppHome() {
         <div className="rounded-3xl bg-brand p-5 text-brand-ink md:col-span-1">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-1">
             <div>
-              <p className="text-sm opacity-85">لك عند الناس</p>
+              <p className="text-sm opacity-85">لك عند الناس (سلف)</p>
               <p className="text-2xl font-bold" dir="ltr">
                 {formatKD(owedToMe)} <small className="text-sm">د.ك</small>
               </p>
             </div>
             <div>
-              <p className="text-sm opacity-85">عليك للناس</p>
+              <p className="text-sm opacity-85">عليك للناس (سلف)</p>
               <p className="text-2xl font-bold" dir="ltr">
                 {formatKD(iOwe)} <small className="text-sm">د.ك</small>
               </p>
@@ -53,6 +66,16 @@ export default async function AppHome() {
             الصافي: <b dir="ltr">{net > 0 ? "+" : ""}{formatKD(net)}</b> د.ك{" "}
             {net > 0 ? "لصالحك" : net < 0 ? "عليك" : ""}
           </p>
+          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/20 pt-3 text-sm">
+            <p>
+              <span className="block text-xs opacity-80">دفعت كاش هالشهر</span>
+              <b dir="ltr">{formatKD(cashPaid)}</b> د.ك
+            </p>
+            <p>
+              <span className="block text-xs opacity-80">استلمت كاش هالشهر</span>
+              <b dir="ltr">{formatKD(cashReceived)}</b> د.ك
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-col gap-3 md:col-span-2">

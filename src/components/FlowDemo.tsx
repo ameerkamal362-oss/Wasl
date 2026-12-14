@@ -17,7 +17,7 @@ const STEPS = [
   { title: "وصل مؤكد للاثنين", body: "برقم فريد ووقت، ما بينعدل ولا بينمسح." },
 ] as const;
 
-const STEP_MS = 3200;
+const STEP_MS = 4300;
 
 export function FlowDemo() {
   const [step, setStep] = useState(0);
