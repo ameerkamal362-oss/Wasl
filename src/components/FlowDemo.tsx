@@ -17,12 +17,14 @@ const STEPS = [
   { title: "وصل مؤكد للاثنين", body: "برقم فريد ووقت، ما بينعدل ولا بينمسح." },
 ] as const;
 
-const STEP_MS = 4300;
+const STEP_MS = 6500;
+const LAST_EXTRA = 2000;
 
 export function FlowDemo() {
   const [step, setStep] = useState(0);
   const [reduced, setReduced] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,12 +45,14 @@ export function FlowDemo() {
   }, []);
 
   useEffect(() => {
-    if (reduced || !visible) return;
-    const t = setTimeout(() => setStep((s) => (s + 1) % STEPS.length), step === 4 ? STEP_MS + 1200 : STEP_MS);
+    if (reduced || !visible || paused) return;
+    const t = setTimeout(() => setStep((s) => (s + 1) % STEPS.length), step === 4 ? STEP_MS + LAST_EXTRA : STEP_MS);
     return () => clearTimeout(t);
-  }, [step, reduced, visible]);
+  }, [step, reduced, visible, paused]);
 
   const next = () => setStep((s) => (s + 1) % STEPS.length);
+  const prev = () => setStep((s) => (s + STEPS.length - 1) % STEPS.length);
+  const playing = !reduced && !paused;
 
   return (
     <div
@@ -76,15 +80,14 @@ export function FlowDemo() {
           <AhmadScreen step={step} />
         </Phone>
       </div>
-      <p className="-mt-3 text-xs text-muted">اكبس على الموبايلات للخطوة الجاية</p>
 
       <div className="flex w-full max-w-xl flex-col items-center gap-4 text-center">
         <span className="block h-1 w-40 overflow-hidden rounded-full bg-line" aria-hidden="true">
-          {!reduced && (
+          {playing && (
             <span
               key={step}
               className="wasl-progress block h-full rounded-full bg-brand"
-              style={{ animationDuration: `${step === 4 ? STEP_MS + 1200 : STEP_MS}ms` }}
+              style={{ animationDuration: `${step === 4 ? STEP_MS + LAST_EXTRA : STEP_MS}ms` }}
             />
           )}
         </span>
@@ -94,7 +97,18 @@ export function FlowDemo() {
           </span>
           <span className="text-muted">{STEPS[step].body}</span>
         </p>
-        <div className="flex items-center gap-2" role="group" aria-label="خطوات العرض">
+        <div className="flex items-center gap-1" role="group" aria-label="التحكم بالعرض">
+          <button
+            type="button"
+            onClick={prev}
+            aria-label="الخطوة السابقة"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink hover:bg-surface"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        <div className="flex items-center" role="group" aria-label="خطوات العرض">
           {STEPS.map((s, i) => (
             <button
               key={s.title}
@@ -112,6 +126,26 @@ export function FlowDemo() {
             </button>
           ))}
         </div>
+          <button
+            type="button"
+            onClick={next}
+            aria-label="الخطوة التالية"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink hover:bg-surface"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        </div>
+        {!reduced && (
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            className="-mt-2 h-9 rounded-full px-3 text-sm text-muted hover:text-ink"
+          >
+            {paused ? "▶ تشغيل تلقائي" : "❚❚ إيقاف مؤقت"}
+          </button>
+        )}
       </div>
     </div>
   );
