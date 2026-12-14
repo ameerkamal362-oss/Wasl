@@ -24,6 +24,8 @@ export type Tx = {
   rejected_at: string | null;
   reject_reason: string | null;
   cancelled_at: string | null;
+  cancelled_by: string | null;
+  cancel_reason: string | null;
   verify_code: string;
   created_at: string;
   payer: Person;

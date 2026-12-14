@@ -6,6 +6,9 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { requestOrigin } from "@/lib/origin";
 import { amountWords, formatKD } from "@/lib/money";
+import { Avatar } from "@/components/Avatar";
+import { DECLINE_LABEL, isDeclineReason } from "@/lib/claim";
+import { firstName, fmtTime } from "@/lib/format";
 import { ClaimLive } from "./ClaimLive";
 import { cancelClaim, renewClaim } from "./actions";
 
@@ -23,6 +26,14 @@ type Claim = {
   transaction_id: string | null;
 };
 
+type Watch = {
+  status?: string;
+  decline_reason?: string | null;
+  declined_at?: string | null;
+  viewed_at?: string | null;
+  viewer?: { id: string; full_name: string; email: string } | null;
+};
+
 export default async function ClaimQrPage({ params }: PageProps<"/app/q/[id]">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -36,6 +47,12 @@ export default async function ClaimQrPage({ params }: PageProps<"/app/q/[id]">) 
   const claim = data as Claim | null;
   if (!claim) notFound();
   if (claim.status === "claimed" && claim.transaction_id) redirect(`/app/tx/${claim.transaction_id}`);
+
+  // Who is looking at the code, and whether they turned it down.
+  const { data: w } = await supabase.rpc("claim_watch", { p_id: claim.id });
+  const watch = (w ?? {}) as Watch;
+  const declined = watch.status === "declined";
+  const viewer = watch.viewer ?? null;
 
   const expired = claim.status === "open" && new Date(claim.expires_at) <= new Date();
   const live = claim.status === "open" && !expired;
@@ -68,7 +85,47 @@ export default async function ClaimQrPage({ params }: PageProps<"/app/q/[id]">) 
       <p className="font-semibold text-brand">{amountWords(claim.amount_fils)}</p>
       <p className="text-sm text-muted">{claim.reason}</p>
 
-      {live && svg ? (
+      {live && viewer && (
+        <div className="wasl-fade flex w-full items-center gap-3 rounded-2xl border-2 border-brand bg-card p-3 text-start" role="status">
+          <Avatar id={viewer.id} name={viewer.full_name} size={44} />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <b>{firstName(viewer.full_name)} فتح الكود وعم يراجع</b>
+            <span dir="ltr" className="truncate text-start text-xs text-muted">
+              {viewer.email}
+            </span>
+          </span>
+        </div>
+      )}
+      {live && viewer && (
+        <p className="text-xs text-muted">تأكد إنه نفس الشخص اللي قدامك.</p>
+      )}
+
+      {declined ? (
+        <div className="flex w-full flex-col gap-3">
+          <div className="wasl-fade flex flex-col items-center gap-2 rounded-3xl border-2 border-warn-ink/40 bg-warn-bg p-5 text-warn-ink" role="alert">
+            {viewer && <Avatar id={viewer.id} name={viewer.full_name} size={48} />}
+            <p className="text-lg font-bold">
+              {viewer ? firstName(viewer.full_name) : "الطرف الثاني"} رفض الكود
+            </p>
+            <p>
+              السبب: «
+              {watch.decline_reason && isDeclineReason(watch.decline_reason)
+                ? DECLINE_LABEL[watch.decline_reason]
+                : "ما ذكر"}
+              »{watch.declined_at ? ` · ${fmtTime(watch.declined_at)}` : ""}
+            </p>
+            <p className="text-sm opacity-80">ما انسجلت أي معاملة.</p>
+          </div>
+          <form action={renewClaim.bind(null, claim.id)}>
+            <button type="submit" className="h-13 w-full rounded-2xl bg-brand font-semibold text-brand-ink hover:opacity-90">
+              اعمل كود جديد بنفس المبلغ
+            </button>
+          </form>
+          <Link href="/app/new" className="flex h-12 items-center justify-center rounded-2xl border border-line font-semibold">
+            عدّل المبلغ أو السبب
+          </Link>
+        </div>
+      ) : live && svg ? (
         <>
           <div
             role="img"
@@ -77,8 +134,8 @@ export default async function ClaimQrPage({ params }: PageProps<"/app/q/[id]">) 
             dangerouslySetInnerHTML={{ __html: svg }}
           />
           <p className="rounded-2xl bg-surface p-4 text-sm leading-7">
-            خلّي الطرف الثاني يصوّره <b>بكاميرا موبايله</b>. لما يمسحه رح يطلعلك اسمه هون، وتأكد إنه
-            نفس الشخص اللي قدامك.
+            خلّي الطرف الثاني يصوّره <b>بكاميرا موبايله</b>. لما يفتحه رح يطلعلك اسمه هون، وإذا رفض
+            بتشوف السبب.
           </p>
           <form action={cancelClaim.bind(null, claim.id)}>
             <button type="submit" className="h-11 text-sm text-muted underline">

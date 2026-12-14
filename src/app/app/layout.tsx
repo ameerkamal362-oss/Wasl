@@ -3,6 +3,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AppNav } from "@/components/AppNav";
 import { Avatar } from "@/components/Avatar";
+import { LiveToasts } from "@/components/LiveToasts";
 import { requireUser } from "@/lib/auth";
 import { listMyTx, myTurn } from "@/lib/tx";
 
@@ -13,6 +14,7 @@ export default async function AppLayout({ children }: LayoutProps<"/app">) {
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
+      <LiveToasts me={user.id} />
       <header className="sticky top-0 z-10 border-b border-line bg-bg/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           <Link href="/app" aria-label="وصل، الرئيسية">

@@ -6,6 +6,7 @@ import { PinPad } from "@/components/PinPad";
 import { SuccessShield } from "@/components/SuccessShield";
 import { formatKD } from "@/lib/money";
 import type { MyTurn } from "@/lib/tx";
+import { CANCEL_REASONS } from "@/lib/claim";
 import { cancelTx, confirmTx, objectTx, rejectTx, type ActionResult } from "./actions";
 
 type Op = "confirm" | "reject" | "cancel" | "object";
@@ -64,6 +65,7 @@ export function TxActions(p: Props) {
 
   function choose(next: Op | null) {
     setOp(next);
+    setReason("");
     setPin("");
     setError(null);
   }
@@ -75,7 +77,7 @@ export function TxActions(p: Props) {
       let res: ActionResult;
       if (op === "confirm") res = await confirmTx(p.id, p.amountFils, pin);
       else if (op === "reject") res = await rejectTx(p.id, reason, pin);
-      else if (op === "cancel") res = await cancelTx(p.id, pin);
+      else if (op === "cancel") res = await cancelTx(p.id, pin, p.turn === "dispute_payer" ? "" : reason);
       else res = await objectTx(p.id, reason, pin);
       setPin("");
       if (!res.ok) {
@@ -90,7 +92,11 @@ export function TxActions(p: Props) {
             ? `تمام. هلأ ${p.otherName} بيكبس «استلمت»`
             : op === "object"
               ? "انضاف اعتراضك على الوصل"
-              : "تم",
+              : op === "cancel"
+                ? `انلغت. ${p.otherName} رح يشوفها عنده`
+                : op === "reject"
+                  ? `انرفضت. ${p.otherName} رح يشوف السبب عنده`
+                  : "تم",
       );
       setOp(null);
       setTimeout(() => router.refresh(), res.status === "confirmed" ? 1400 : 600);
@@ -152,7 +158,24 @@ export function TxActions(p: Props) {
         />
       )}
       {op === "cancel" && p.turn !== "dispute_payer" && (
-        <p className="max-w-xs text-center text-sm text-muted">الطلب رح ينلغي عند الطرفين.</p>
+        <div className="flex w-full max-w-xs flex-col gap-2">
+          <p className="text-center text-sm text-muted">ليش؟ {p.otherName} رح يشوف السبب عنده.</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {CANCEL_REASONS.map((r) => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setReason(r)}
+                aria-pressed={reason === r}
+                className={`h-10 rounded-full border px-3 text-sm ${
+                  reason === r ? "border-brand bg-brand text-brand-ink" : "border-line bg-card"
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
       <p className="text-sm font-semibold">اكتب رقمك السري</p>
       <PinPad value={pin} onChange={setPin} disabled={pending} label="الرقم السري" />

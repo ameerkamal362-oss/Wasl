@@ -86,9 +86,8 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
   const hoursSinceConfirm = tx.confirmed_at ? hoursSince(tx.confirmed_at) : Infinity;
   const canObject =
     tx.status === "confirmed" && hoursSinceConfirm < 24 && !objections.some((o) => o.user_id === me);
-  const canCancel =
-    tx.status === "pending" &&
-    ((!tx.payer_confirmed_at && tx.created_by === me) || (!!tx.payer_confirmed_at && iPay));
+  // Before "سلّمت" either side can back out; after it only the payer can.
+  const canCancel = tx.status === "pending" && (!tx.payer_confirmed_at || iPay);
 
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-5">
@@ -185,13 +184,15 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
       )}
 
       {tx.status === "rejected" && (
-        <p className="rounded-2xl bg-warn-bg p-4 text-center text-sm text-warn-ink">
-          {nameOf(tx.receiver_id)} رفض الطلب: «{tx.reject_reason}». ما في فلوس انحسبت.
+        <p className="rounded-2xl bg-warn-bg p-4 text-center text-sm text-warn-ink" role="status">
+          {tx.receiver_id === me ? "إنت رفضت" : `${nameOf(tx.receiver_id)} رفض`} الطلب: «{tx.reject_reason}». ما في فلوس انحسبت.
         </p>
       )}
       {tx.status === "cancelled" && (
-        <p className="rounded-2xl bg-surface p-4 text-center text-sm text-muted">
-          المعاملة انلغت{tx.cancelled_at ? ` · ${fmtDateTime(tx.cancelled_at)}` : ""}. ما في فلوس انحسبت.
+        <p className="rounded-2xl bg-surface p-4 text-center text-sm text-muted" role="status">
+          {tx.cancelled_by ? (tx.cancelled_by === me ? "إنت ألغيت المعاملة" : `${nameOf(tx.cancelled_by)} ألغى المعاملة`) : "المعاملة انلغت"}
+          {tx.cancel_reason ? `: «${tx.cancel_reason}»` : ""}
+          {tx.cancelled_at ? ` · ${fmtDateTime(tx.cancelled_at)}` : ""}. ما في فلوس انحسبت.
         </p>
       )}
 

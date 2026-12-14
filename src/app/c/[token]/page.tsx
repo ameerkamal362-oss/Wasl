@@ -8,6 +8,7 @@ import { GoogleButton, googleEnabled } from "@/components/GoogleButton";
 import { amountWords, formatKD } from "@/lib/money";
 import { firstName, fmtDate } from "@/lib/format";
 import { ClaimButton } from "./ClaimButton";
+import { DeclineClaim } from "./DeclineClaim";
 
 export const metadata: Metadata = {
   title: "معاملة عبر وصل",
@@ -29,7 +30,8 @@ type Details = {
   amount_fils: number;
   reason: string;
   due_date: string | null;
-  status: "open" | "claimed" | "cancelled" | "expired";
+  status: "open" | "claimed" | "cancelled" | "expired" | "declined";
+  declined_by_me: boolean | null;
   is_creator: boolean;
   claimed_by_me: boolean | null;
   transaction_id: string | null;
@@ -111,6 +113,22 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
   if (!d?.found) return <Problem text="هالكود مش موجود." />;
   if (d.transaction_id) redirect(`/app/tx/${d.transaction_id}`);
   if (d.is_creator) redirect("/app");
+  if (d.status === "declined" && d.declined_by_me) {
+    return (
+      <Shell>
+        <div className="flex flex-col items-center gap-2 rounded-3xl bg-surface p-6 text-center">
+          <p className="text-xl font-bold">تمام، رفضت</p>
+          <p className="text-muted">
+            {firstName(d.creator.full_name)} شاف رفضك على تلفونه. ما انسجلت أي معاملة.
+          </p>
+        </div>
+        <Link href="/app" className="flex h-12 items-center justify-center rounded-2xl border border-line font-semibold">
+          فتح وصل
+        </Link>
+      </Shell>
+    );
+  }
+  if (d.status === "declined") return <Problem text="هالكود انلغى. اطلب كود جديد." />;
   if (d.status === "claimed") return <Problem text="حدا ثاني صوّر هالكود قبلك. اطلب كود جديد." />;
   if (d.status === "cancelled") return <Problem text="هالكود انلغى. اطلب كود جديد." />;
   if (d.status === "expired") return <Problem text="الكود خلص وقته (10 دقايق). اطلب كود جديد." />;
@@ -164,9 +182,7 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
       </p>
 
       <ClaimButton token={token} label={iReceive ? "متابعة: أنا المستلم" : "متابعة: أنا الدافع"} />
-      <Link href="/app" className="text-center text-sm text-muted">
-        مش أنا / في غلط بالمبلغ
-      </Link>
+      <DeclineClaim token={token} otherName={name} />
     </Shell>
   );
 }

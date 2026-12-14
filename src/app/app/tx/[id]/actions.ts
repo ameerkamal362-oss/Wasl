@@ -46,10 +46,14 @@ export async function rejectTx(id: string, reason: string, pin: string): Promise
   return result(data, error);
 }
 
-export async function cancelTx(id: string, pin: string): Promise<ActionResult> {
+export async function cancelTx(id: string, pin: string, reason = ""): Promise<ActionResult> {
   if (!validId(id) || !validPin(pin)) return { ok: false, error: errorMessage("pin_format") };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("cancel_transaction", { p_id: id, p_pin: pin });
+  const { data, error } = await supabase.rpc("cancel_transaction", {
+    p_id: id,
+    p_pin: pin,
+    p_reason: reason.trim().slice(0, 200),
+  });
   revalidatePath("/app", "layout");
   return result(data, error);
 }
