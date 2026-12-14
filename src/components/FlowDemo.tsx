@@ -5,8 +5,8 @@ import { LogoMark } from "@/components/Logo";
 
 /**
  * Landing demo: two phones play the whole Wasl flow on a loop.
- * Pauses on hover/focus, can be stepped by hand, and never auto-plays
- * when the visitor prefers reduced motion.
+ * Tap the phones (or the dots) to jump ahead; it keeps playing by itself.
+ * Never auto-plays when the visitor prefers reduced motion.
  */
 
 const STEPS = [
@@ -21,7 +21,6 @@ const STEP_MS = 3200;
 
 export function FlowDemo() {
   const [step, setStep] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [visible, setVisible] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -44,21 +43,31 @@ export function FlowDemo() {
   }, []);
 
   useEffect(() => {
-    if (paused || reduced || !visible) return;
+    if (reduced || !visible) return;
     const t = setTimeout(() => setStep((s) => (s + 1) % STEPS.length), step === 4 ? STEP_MS + 1200 : STEP_MS);
     return () => clearTimeout(t);
-  }, [step, paused, reduced, visible]);
+  }, [step, reduced, visible]);
+
+  const next = () => setStep((s) => (s + 1) % STEPS.length);
 
   return (
     <div
       ref={root}
-      className="flex flex-col items-center gap-8"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      className="flex flex-col items-center gap-6"
     >
-      <div className="flex w-full items-start justify-center gap-3 sm:gap-8" aria-hidden="true">
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={next}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            next();
+          }
+        }}
+        aria-label={`الخطوة الجاية: ${STEPS[(step + 1) % STEPS.length].title}`}
+        className="group flex w-full cursor-pointer items-start justify-center gap-3 rounded-3xl py-2 select-none sm:gap-8 [&_*]:pointer-events-none"
+      >
         <Phone who="عامر" role="الدافع" tone="brand">
           <AmerScreen step={step} />
         </Phone>
@@ -67,8 +76,18 @@ export function FlowDemo() {
           <AhmadScreen step={step} />
         </Phone>
       </div>
+      <p className="-mt-3 text-xs text-muted">اكبس على الموبايلات للخطوة الجاية</p>
 
       <div className="flex w-full max-w-xl flex-col items-center gap-4 text-center">
+        <span className="block h-1 w-40 overflow-hidden rounded-full bg-line" aria-hidden="true">
+          {!reduced && (
+            <span
+              key={step}
+              className="wasl-progress block h-full rounded-full bg-brand"
+              style={{ animationDuration: `${step === 4 ? STEP_MS + 1200 : STEP_MS}ms` }}
+            />
+          )}
+        </span>
         <p aria-live="polite" className="min-h-16">
           <span className="block text-lg font-bold">
             {step + 1}. {STEPS[step].title}
@@ -111,7 +130,7 @@ function Phone({
 }) {
   return (
     <div className="flex w-[9.5rem] shrink-0 flex-col items-center gap-2 sm:w-52">
-      <div className="relative aspect-[9/18] w-full rounded-[2rem] border-[6px] border-ink/90 bg-card p-2.5 shadow-xl shadow-brand/10 sm:p-3">
+      <div className="relative aspect-[9/18] w-full rounded-[2rem] border-[6px] border-ink/90 bg-card p-2.5 shadow-xl shadow-brand/10 transition-transform duration-200 group-hover:-translate-y-1 group-active:scale-[0.98] sm:p-3">
         <span className="absolute top-1.5 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-ink/80" />
         <div className="flex h-full flex-col overflow-hidden rounded-[1.25rem] bg-bg pt-3 text-[11px] sm:text-xs">
           {children}

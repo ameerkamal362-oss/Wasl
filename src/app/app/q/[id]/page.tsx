@@ -146,7 +146,7 @@ export default async function ClaimQrPage({ params }: PageProps<"/app/q/[id]">) 
       ) : (
         <div className="flex w-full flex-col gap-3">
           <p className="rounded-2xl bg-warn-bg p-4 text-sm text-warn-ink">
-            {expired ? "الكود خلص وقته (10 دقايق)." : "الكود انلغى."} ما حدا بيقدر يستعمله.
+            {expired ? "الكود خلص وقته (3 دقايق)." : "الكود انلغى."} ما حدا بيقدر يستعمله.
           </p>
           <form action={renewClaim.bind(null, claim.id)}>
             <button

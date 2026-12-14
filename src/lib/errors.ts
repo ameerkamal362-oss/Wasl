@@ -36,7 +36,7 @@ const messages: Record<string, string> = {
   own_claim: "هاد الكود إنت عملته. خلّي الطرف الثاني يصوّره.",
   claim_taken: "حدا ثاني صوّر هالكود قبلك. اطلب كود جديد.",
   claim_cancelled: "هالكود انلغى. اطلب كود جديد.",
-  claim_expired: "الكود خلص وقته (10 دقايق). اطلب كود جديد.",
+  claim_expired: "الكود خلص وقته (3 دقايق). اطلب كود جديد.",
 };
 
 export function errorMessage(code?: string | null, fallback = "صار خطأ. جرّب مرة ثانية.") {

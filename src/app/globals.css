@@ -120,3 +120,8 @@ body {
 .wasl-fade { animation: wasl-fade 350ms ease-out both; }
 .wasl-dot { animation: wasl-dot 1ms linear forwards; }
 .wasl-scan { animation: wasl-scan 1.6s ease-in-out infinite; }
+@keyframes wasl-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+.wasl-progress { animation: wasl-progress linear both; }

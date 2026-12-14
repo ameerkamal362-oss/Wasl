@@ -11,10 +11,6 @@ type Kind = "cash" | "loan";
 type Found = Pick<Extract<PersonResult, { found: true }>, "id" | "full_name" | "email" | "dealt_before">;
 export type RecentPerson = Found;
 
-const REASONS = {
-  cash: ["إيجار", "أغراض", "خدمة", "حصتي من العشا"],
-  loan: ["سلفة لآخر الشهر", "سلفة سفر", "سلفة جوال"],
-};
 
 function Segmented<T extends string>({
   name,
@@ -77,6 +73,14 @@ export function NewTxForm({
   const [state, action, submitting] = useActionState(createTx, undefined);
 
   const fils = parseKD(amount);
+  const summary =
+    kind === "cash"
+      ? direction === "pay"
+        ? "إنت بتدفع كاش"
+        : "إنت بتستلم كاش"
+      : direction === "pay"
+        ? "إنت بتسلّف"
+        : "إنت بتستلف";
   const other = person?.full_name.split(" ")[0] ?? "الطرف الثاني";
 
   const onCode = useCallback((code: string) => {
@@ -139,6 +143,7 @@ export function NewTxForm({
           placeholder="0.000"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
+          onBlur={() => fils && setAmount((fils / 1000).toFixed(3))}
           className={`${input} h-16 text-center text-3xl font-bold`}
         />
         <p className="min-h-5 text-center text-sm font-semibold text-brand" aria-live="polite">
@@ -154,23 +159,12 @@ export function NewTxForm({
           id="reason"
           name="reason"
           maxLength={120}
-          placeholder={kind === "cash" ? "مثلاً: إيجار شهر ديسمبر" : "مثلاً: سلفة لآخر الشهر"}
+          placeholder={kind === "cash" ? "شو سبب الدفعة؟" : "شو سبب السلفة؟"}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           className={input}
         />
-        <div className="flex flex-wrap gap-2">
-          {REASONS[kind].map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setReason(r)}
-              className="h-9 rounded-full border border-line px-3 text-sm text-muted hover:border-brand hover:text-brand"
-            >
-              {r}
-            </button>
-          ))}
-        </div>
+        <p className="text-end text-xs text-muted" aria-live="off">{reason.length}/120</p>
       </div>
 
       {kind === "loan" && (
@@ -183,6 +177,21 @@ export function NewTxForm({
       )}
 
       <section aria-label="الطرف الثاني" className="flex flex-col gap-3">
+        {fils && reason.trim().length >= 2 ? (
+          <div className="wasl-fade flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3" aria-live="polite">
+            <span className="flex min-w-0 flex-col">
+              <span className="text-xs text-muted">{summary}</span>
+              <span className="truncate text-sm">{reason.trim()}</span>
+            </span>
+            <b className="shrink-0 text-xl" dir="ltr">
+              {(fils / 1000).toFixed(3)} <small className="text-xs">د.ك</small>
+            </b>
+          </div>
+        ) : (
+          <p className="text-center text-sm text-muted" aria-live="polite">
+            {!fils ? "اكتب المبلغ" : "اكتب السبب"} عشان تطلع الـ QR
+          </p>
+        )}
         <button
           type="submit"
           name="mode"
@@ -196,7 +205,7 @@ export function NewTxForm({
           {submitting ? "لحظة..." : "اعرض QR للطرف الثاني"}
         </button>
         <p className="text-center text-xs text-muted">
-          بيصوّره بكاميرا موبايله، بيدخل، وبتطلعله المعاملة جاهزة. الكود لمرة وحدة وبيخلص بعد 10 دقايق.
+          بيصوّره بكاميرا موبايله، بيدخل، وبتطلعله المعاملة جاهزة. الكود لمرة وحدة وبيخلص بعد 3 دقايق.
         </p>
         <details className="rounded-2xl border border-line p-3" open={Boolean(initialPerson) || undefined}>
           <summary className="cursor-pointer text-sm font-semibold">أو اختار الشخص بنفسك</summary>

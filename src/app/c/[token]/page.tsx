@@ -131,7 +131,7 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
   if (d.status === "declined") return <Problem text="هالكود انلغى. اطلب كود جديد." />;
   if (d.status === "claimed") return <Problem text="حدا ثاني صوّر هالكود قبلك. اطلب كود جديد." />;
   if (d.status === "cancelled") return <Problem text="هالكود انلغى. اطلب كود جديد." />;
-  if (d.status === "expired") return <Problem text="الكود خلص وقته (10 دقايق). اطلب كود جديد." />;
+  if (d.status === "expired") return <Problem text="الكود خلص وقته (3 دقايق). اطلب كود جديد." />;
 
   const name = firstName(d.creator.full_name);
   const iReceive = d.creator_pays;
