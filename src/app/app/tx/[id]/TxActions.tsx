@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PinPad } from "@/components/PinPad";
 import { SuccessShield } from "@/components/SuccessShield";
+import { haptic } from "@/lib/haptic";
 import { formatKD } from "@/lib/money";
 import type { MyTurn } from "@/lib/tx";
 import { CANCEL_REASONS } from "@/lib/claim";
@@ -94,7 +95,7 @@ export function TxActions(p: Props) {
         setError(res.error ? t(res.error) : null);
         return;
       }
-      if ("vibrate" in navigator) navigator.vibrate?.([20, 40, 20]);
+      haptic(res.status === "confirmed" ? [30, 60, 30] : 25);
       setDone(
         t(
           res.status === "confirmed"

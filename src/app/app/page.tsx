@@ -10,6 +10,7 @@ import { TxRow } from "@/components/TxRow";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { HowItWorks, QuickActions } from "@/components/QuickActions";
 import { GuideBubbles, type GuideStep } from "@/components/GuideBubbles";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import { getLang, getT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -75,6 +76,7 @@ export default async function AppHome() {
           <p className="text-sm text-muted">{t("اختر واحدة، وسنرشدك خطوة بخطوة.")}</p>
         </div>
         <QuickActions canCreate={canCreate} />
+        <InstallPrompt />
         <HowItWorks />
         <GuideBubbles steps={GUIDE} userId={user.id} />
       </div>
@@ -186,6 +188,7 @@ export default async function AppHome() {
               {t("لا توجد طلبات بانتظارك ✓")}
             </p>
           )}
+          <InstallPrompt />
         </div>
       </section>
 

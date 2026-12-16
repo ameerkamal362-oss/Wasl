@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { DECLINE_LABEL, isDeclineReason } from "@/lib/claim";
 import { useT } from "@/lib/i18n/client";
+import { haptic } from "@/lib/haptic";
 
 /**
  * Wherever you are in the app, when the other person does something on one of
@@ -50,7 +51,7 @@ export function LiveToasts({ me }: { me: string }) {
 
     const push = (toast: Toast) => {
       setToasts((list) => [...list.filter((x) => x.key !== toast.key), toast].slice(-3));
-      if ("vibrate" in navigator) navigator.vibrate?.(toast.tone === "warn" ? [60, 40, 60] : 40);
+      haptic(toast.tone === "warn" ? [60, 40, 60] : 40);
       setTimeout(() => setToasts((list) => list.filter((x) => x.key !== toast.key)), 7000);
       router.refresh();
     };

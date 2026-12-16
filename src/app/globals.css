@@ -104,6 +104,12 @@ body {
 }
 .wasl-pop { animation: wasl-pop 420ms ease-out both; }
 .wasl-draw { stroke-dasharray: 40; animation: wasl-draw 500ms 250ms ease-out both; }
+@keyframes wasl-ring {
+  0% { transform: scale(0.7); opacity: 0.55; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+.wasl-ring { background: var(--ok-ink); opacity: 0; animation: wasl-ring 1100ms 300ms ease-out 2 both; }
+.wasl-ring-2 { animation-delay: 650ms; }
 
 /* Landing demo */
 @keyframes wasl-fade {

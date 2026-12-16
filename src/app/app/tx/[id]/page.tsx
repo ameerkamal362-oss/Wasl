@@ -243,7 +243,21 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
               )}
             </p>
           ))}
-          <ShareReceipt code={tx.verify_code} number={receiptNo(tx.receipt_seq, tx.created_at)} />
+          <ShareReceipt
+            receipt={{
+              code: tx.verify_code,
+              number: receiptNo(tx.receipt_seq, tx.created_at),
+              amount: formatKD(tx.amount_fils),
+              words: amountWords(tx.amount_fils, lang),
+              kind: t(KIND_LABEL[tx.kind]),
+              reason: tx.reason,
+              payer: { name: tx.payer.full_name, email: tx.payer.email },
+              receiver: { name: tx.receiver.full_name, email: tx.receiver.email },
+              handedAt: fmtDateTime(tx.payer_confirmed_at!, lang),
+              receivedAt: fmtDateTime(tx.receiver_confirmed_at!, lang),
+              objections: objections.length,
+            }}
+          />
           <p className="text-center text-xs text-muted">
             {t("لا يمكن تعديل هذا الإيصال أو حذفه.")} {t("وصل سجلّ بين طرفين، وليس عقداً قانونياً.")}
           </p>
