@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { startRegistration } from "@simplewebauthn/browser";
 import { passkeyRegisterOptions, passkeyRegisterVerify, removePasskey } from "@/app/app/passkey/actions";
-import { setDevicePasskey, useDevicePasskey } from "@/lib/passkey-device";
+import { devicePasskeyId, setDevicePasskey, useDevicePasskey } from "@/lib/passkey-device";
 import { PinPad } from "@/components/PinPad";
 import { FaceIcon } from "@/components/PasskeyButton";
 import { useLang, useT } from "@/lib/i18n/client";
@@ -37,9 +37,13 @@ export function PasskeySettings({ keys }: { keys: PasskeyRow[] }) {
   const here = local && keys.some((k) => k.id === local) ? local : null;
 
   useEffect(() => {
-    // Forget a key that was removed from another device.
-    if (local && !keys.some((k) => k.id === local)) setDevicePasskey(null);
-  }, [local, keys]);
+    // On opening the page (fresh list from the server): forget a key that was
+    // removed from another device. Only once, so a key added just now is kept
+    // while the list refreshes.
+    const id = devicePasskeyId();
+    if (id && !keys.some((k) => k.id === id)) setDevicePasskey(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const check =
