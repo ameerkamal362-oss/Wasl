@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getPinStatus, requireUser } from "@/lib/auth";
-import { counterpart, getLoan, getTrustStats, getTx, myTurn, type Tx } from "@/lib/tx";
+import { counterpart, getLoan, getTrustStats, getTx, myTurn } from "@/lib/tx";
 import { amountWords, formatKD } from "@/lib/money";
 import { firstName, fmtDateTime, fmtDay, fmtTime, hoursSince, receiptNo } from "@/lib/format";
 import { StatusBadge } from "@/components/StatusBadge";
