@@ -78,6 +78,7 @@ export function NewTxForm({
   const lang = useLang();
 
   const fils = parseKD(amount);
+  const tooBig = !fils && Number(amount.replace(/[,\s،]/g, "")) > 100000;
   const summary = t(
     kind === "cash"
       ? direction === "pay"
@@ -153,7 +154,7 @@ export function NewTxForm({
           className={`${input} h-16 text-center text-3xl font-bold`}
         />
         <p className="min-h-5 text-center text-sm font-semibold text-brand" aria-live="polite">
-          {fils ? amountWords(fils, lang) : amount ? t("المبلغ غير صحيح") : ""}
+          {fils ? amountWords(fils, lang) : amount ? t(tooBig ? "الحد الأعلى للمعاملة 100,000 د.ك" : "المبلغ غير صحيح") : ""}
         </p>
       </div>
 

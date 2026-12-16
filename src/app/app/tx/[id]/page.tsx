@@ -123,7 +123,7 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
         </span>
         <span className="font-semibold text-brand">{amountWords(tx.amount_fils, lang)}</span>
         <span className="text-sm text-muted">
-          {t(KIND_LABEL[tx.kind])} · {tx.reason} · {fmtDateTime(tx.created_at, lang)}
+          {t(KIND_LABEL[tx.kind])} · <bdi>{tx.reason}</bdi> · {fmtDateTime(tx.created_at, lang)}
         </span>
         {tx.due_date && <span className="text-sm text-muted">{t("موعد السداد: {date}", { date: fmtDay(tx.due_date, lang) })}</span>}
       </section>
@@ -160,7 +160,7 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
           {t("اضغط «سلّمت» لحظة تسليم المبلغ، ولا تغادر قبل ظهور رسالة:")}{" "}
           <b>{t("أكّد {name} الاستلام", { name: otherFirst })}</b>
           <span className="mt-2 block text-xs text-muted">
-            {t("تأكّد أن الشخص الذي أمامك هو")} <b>{other.full_name}</b>{" "}
+            {t("تأكّد أن الشخص الذي أمامك هو")} <b><bdi>{other.full_name}</bdi></b>{" "}
             {other.email ? <>(<span dir="ltr">{other.email}</span>)</> : t("(حساب ضيف بلا بريد إلكتروني، تحقّق من هويته بنفسك)")}
           </span>
         </p>
@@ -232,7 +232,7 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
           </dl>
           {objections.map((o) => (
             <p key={o.id} className="rounded-2xl bg-warn-bg p-3 text-sm text-warn-ink">
-              ⚠ {t("اعتراض")} · <b>{nameOf(o.user_id)}</b>: «{o.reason}» · {fmtDateTime(o.created_at, lang)}
+              ⚠ {t("اعتراض")} · <b>{nameOf(o.user_id)}</b>: «<bdi>{o.reason}</bdi>» · {fmtDateTime(o.created_at, lang)}
               <span className="block text-xs opacity-80">
                 {t("يبقى الإيصال مؤكداً. الاعتراض ملاحظة يراها الطرفان، علماً بأن صاحبها أكّد الإيصال برقمه السري قبل ذلك.")}
               </span>

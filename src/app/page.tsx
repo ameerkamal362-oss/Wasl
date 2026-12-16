@@ -115,8 +115,8 @@ export default async function Home() {
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-line bg-bg/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-          <Link href="/" aria-label={t("وصل، الصفحة الرئيسية")}>
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
+          <Link href="/" aria-label={t("وصل، الصفحة الرئيسية")} className="shrink-0">
             <Logo size={34} />
           </Link>
           <nav aria-label={t("أقسام الصفحة")} className="hidden gap-6 text-sm md:flex">
@@ -124,14 +124,15 @@ export default async function Home() {
             <a href="#demo" className="hover:text-brand">{t("عرض توضيحي")}</a>
             <a href="#security" className="hover:text-brand">{t("الأمان")}</a>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <LangToggle />
             <ThemeToggle />
             <Link
               href="/login"
-              className="inline-flex h-11 items-center rounded-xl px-4 text-sm font-semibold text-brand hover:bg-surface"
+              className="inline-flex h-11 items-center rounded-xl px-2 text-sm font-semibold whitespace-nowrap text-brand hover:bg-surface sm:px-4"
             >
-              {t("تسجيل الدخول")}
+              <span className="sm:hidden">{t("دخول")}</span>
+              <span className="hidden sm:inline">{t("تسجيل الدخول")}</span>
             </Link>
           </div>
         </div>

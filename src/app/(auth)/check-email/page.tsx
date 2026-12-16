@@ -31,7 +31,7 @@ export default async function CheckEmailPage({ searchParams }: PageProps<"/check
         {t(". اضغط على الرابط، ثم اختر رقمك السري.")}
       </p>
       <p className="text-sm text-muted">{t("لم تصلك الرسالة؟ تحقّق من مجلد الرسائل غير المرغوب فيها، أو انتظر دقيقة.")}</p>
-      <Link href="/login" className="text-sm font-semibold text-brand">
+      <Link href="/login" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand">
         {t("العودة لتسجيل الدخول")}
       </Link>
     </div>

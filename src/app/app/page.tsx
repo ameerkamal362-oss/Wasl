@@ -107,7 +107,7 @@ export default async function AppHome() {
               <span className="flex min-w-0 flex-col gap-1">
                 <b className="text-lg leading-7">{t(TURN_TEXT[firstTurn], { name: firstName(firstOther.full_name) })}</b>
                 <span className="truncate text-sm opacity-90">
-                  {first.reason} · {fmtTime(first.payer_confirmed_at ?? first.created_at, lang)}
+                  <bdi>{first.reason}</bdi> · {fmtTime(first.payer_confirmed_at ?? first.created_at, lang)}
                 </span>
               </span>
               <span className="shrink-0 text-2xl font-bold" dir="ltr">
@@ -243,7 +243,7 @@ export default async function AppHome() {
                   <li key={l.loan.id}>
                     <Link href={`/app/tx/${l.loan.id}`} className="flex justify-between border-b border-line py-2">
                       <span>
-                        {firstName(l.other.full_name)} · {l.loan.reason}
+                        {firstName(l.other.full_name)} · <bdi>{l.loan.reason}</bdi>
                       </span>
                       <span className="text-ok-ink">
                         <b dir="ltr">{formatKD(l.loan.amount_fils)}</b> ✓

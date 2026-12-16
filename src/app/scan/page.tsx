@@ -48,7 +48,7 @@ export default async function ScanPage() {
           <ScanClient />
           <p className="text-center text-sm text-muted">
             {t("لديك حساب؟")}{" "}
-            <Link href="/login" className="font-semibold text-brand">
+            <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-brand">
               {t("سجّل الدخول")}
             </Link>
           </p>

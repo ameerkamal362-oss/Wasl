@@ -29,10 +29,10 @@ export function TxRow({ tx, me }: { tx: Tx; me: string }) {
       <Avatar id={other.id} name={other.full_name} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate font-semibold">
-          {t(verb)} {firstName(other.full_name)}
+          {t(verb)} <bdi>{firstName(other.full_name)}</bdi>
         </span>
         <span className="truncate text-sm text-muted">
-          {t(KIND_LABEL[tx.kind])} · {tx.reason} · {fmtShort(tx.created_at, lang)}
+          {t(KIND_LABEL[tx.kind])} · <bdi>{tx.reason}</bdi> · {fmtShort(tx.created_at, lang)}
         </span>
       </span>
       <span className="flex flex-col items-end gap-1">

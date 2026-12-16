@@ -64,7 +64,7 @@ async function Problem({ text }: { text: string }) {
   return (
     <Shell>
       <p className="rounded-3xl bg-warn-bg p-6 text-center text-warn-ink">{t(text)}</p>
-      <Link href="/app" className="text-center text-sm text-muted underline">
+      <Link href="/app" className="flex min-h-11 items-center justify-center text-sm text-muted underline">
         {t("فتح وصل")}
       </Link>
     </Shell>
@@ -175,7 +175,7 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
         </p>
         <p className="font-semibold text-brand">{amountWords(d.amount_fils, lang)}</p>
         <p className="text-sm text-muted">
-          {t(d.kind === "loan" ? "سلفة" : "دفعة نقدية")} · {d.reason}
+          {t(d.kind === "loan" ? "سلفة" : "دفعة نقدية")} · <bdi>{d.reason}</bdi>
           {d.due_date ? ` · ${t("السداد {date}", { date: fmtDay(d.due_date, lang) })}` : ""}
         </p>
       </div>

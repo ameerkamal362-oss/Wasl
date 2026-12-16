@@ -11,7 +11,11 @@ export const isLang = (v: unknown): v is Lang => v === "ar" || v === "en";
 /** Arabic is the source text and the key; English comes from the dictionary. */
 export function translate(lang: Lang, text: string, vars?: Vars): string {
   let out = lang === "en" ? (EN[text] ?? text) : text;
-  if (vars) for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
+  // Names and reasons can be Arabic inside English text (or the reverse): isolate them so
+  // the bidi algorithm can't reorder the words around them (U+2068 FSI ... U+2069 PDI).
+  if (vars)
+    for (const [k, v] of Object.entries(vars))
+      out = out.replaceAll(`{${k}}`, typeof v === "string" && v ? `\u2068${v}\u2069` : String(v));
   return out;
 }
 
