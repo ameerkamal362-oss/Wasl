@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import { getPinStatus, requireUser } from "@/lib/auth";
 import { balances, counterpart, listMyTx, loanSummaries, myTurn } from "@/lib/tx";
 import { formatKD } from "@/lib/money";
-import { firstName, fmtDay } from "@/lib/format";
+import { firstName, fmtDay, fmtTime } from "@/lib/format";
 import { Avatar } from "@/components/Avatar";
 import { TxRow } from "@/components/TxRow";
 import { LiveRefresh } from "@/components/LiveRefresh";
+import { HowItWorks, QuickActions } from "@/components/QuickActions";
+import { GuideBubbles, type GuideStep } from "@/components/GuideBubbles";
 
 export const metadata: Metadata = { title: "الرئيسية" };
 
@@ -17,6 +19,19 @@ const TURN_TEXT = {
   dispute_receiver: (n: string) => `نزاع مع ${n}: يمكنك تأكيد الاستلام`,
   dispute_payer: (n: string) => `نزاع مع ${n}: هل استرجعت المبلغ؟`,
 };
+
+const TURN_BUTTON = {
+  payer_hand_over: "افتح المعاملة",
+  receiver_confirm: "أكّد الاستلام",
+  dispute_receiver: "افتح النزاع",
+  dispute_payer: "افتح النزاع",
+};
+
+const GUIDE: GuideStep[] = [
+  { target: "pay", title: "ابدأ من هنا", text: "عندما تدفع نقداً أو تسلّف أحداً، اضغط هنا وأدخل المبلغ. سيظهر رمز يمسحه الطرف الآخر." },
+  { target: "receive", title: "عندما تستلم مبلغاً", text: "اضغط هنا وامسح الرمز الظاهر على هاتف من يدفع لك، ثم أكّد برقمك السري." },
+  { target: "requests", title: "طلباتك", text: "هنا تجد كل معاملة تنتظر تأكيدك. يظهر عليها رقم عندما يصلك طلب جديد." },
+];
 
 export default async function AppHome() {
   const [user, pin] = await Promise.all([requireUser(), getPinStatus()]);
@@ -44,10 +59,89 @@ export default async function AppHome() {
   const todo = txs.filter((t) => myTurn(t, user.id));
   const recent = txs.filter((t) => !myTurn(t, user.id)).slice(0, 8);
 
+  const canCreate = !user.isGuest;
+
+  if (txs.length === 0) {
+    return (
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+        <LiveRefresh />
+        <div className="flex flex-col gap-1">
+          <h1 className="text-2xl font-bold">مرحباً {firstName(user.fullName)}</h1>
+          <p className="text-lg font-semibold">ماذا تريد أن تفعل؟</p>
+          <p className="text-sm text-muted">اختر واحدة، وسنرشدك خطوة بخطوة.</p>
+        </div>
+        <QuickActions canCreate={canCreate} />
+        <HowItWorks />
+        <GuideBubbles steps={GUIDE} />
+      </div>
+    );
+  }
+
+  const [first, ...rest] = todo;
+  const firstTurn = first ? myTurn(first, user.id)! : null;
+  const firstOther = first ? counterpart(first, user.id) : null;
+
   return (
     <div className="flex flex-col gap-6">
       <LiveRefresh />
       <h1 className="text-2xl font-bold">مرحباً {firstName(user.fullName)}</h1>
+
+      {first && firstTurn && firstOther && (
+        <section aria-labelledby="your-turn" className="flex flex-col gap-2">
+          <Link
+            href={`/app/tx/${first.id}`}
+            className={`flex flex-col gap-3 rounded-3xl p-5 text-white shadow-lg ${
+              firstTurn.startsWith("dispute")
+                ? "bg-gradient-to-l from-[#C2410C] to-[#9A3412] shadow-orange-900/20"
+                : "bg-gradient-to-l from-[#F97066] to-[#E0544A] shadow-[#F97066]/30"
+            }`}
+          >
+            <span id="your-turn" className="w-fit rounded-full bg-white/20 px-3 py-0.5 text-xs font-bold">
+              ● دورك الآن{todo.length > 1 ? ` · ${todo.length} طلبات` : ""}
+            </span>
+            <span className="flex items-end justify-between gap-3">
+              <span className="flex min-w-0 flex-col gap-1">
+                <b className="text-lg leading-7">{TURN_TEXT[firstTurn](firstName(firstOther.full_name))}</b>
+                <span className="truncate text-sm opacity-90">
+                  {first.reason} · {fmtTime(first.payer_confirmed_at ?? first.created_at)}
+                </span>
+              </span>
+              <span className="shrink-0 text-2xl font-bold" dir="ltr">
+                {formatKD(first.amount_fils)} <small className="text-sm">د.ك</small>
+              </span>
+            </span>
+            <span className="flex h-12 items-center justify-center rounded-2xl bg-white font-bold text-[#B42318]">
+              {TURN_BUTTON[firstTurn]}
+            </span>
+          </Link>
+          {rest.slice(0, 2).map((t) => {
+            const other = counterpart(t, user.id);
+            const turn = myTurn(t, user.id)!;
+            return (
+              <Link
+                key={t.id}
+                href={`/app/tx/${t.id}`}
+                className={`flex items-center gap-3 rounded-2xl border p-3 ${turn.startsWith("dispute") ? "border-dispute-line bg-dispute-bg" : "border-line"}`}
+              >
+                <Avatar id={other.id} name={other.full_name} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-sm font-semibold">{TURN_TEXT[turn](firstName(other.full_name))}</span>
+                  <span className="truncate text-xs text-muted">{t.reason}</span>
+                </span>
+                <span className="font-bold" dir="ltr">
+                  {formatKD(t.amount_fils)}
+                </span>
+                <span className="text-sm font-semibold text-brand">راجِع ←</span>
+              </Link>
+            );
+          })}
+          {todo.length > 3 && (
+            <Link href="/app/requests" className="text-sm font-semibold text-brand">
+              كل الطلبات ({todo.length})
+            </Link>
+          )}
+        </section>
+      )}
 
       <section aria-label="ملخص السلف" className="grid gap-3 md:grid-cols-3">
         <div className="rounded-3xl bg-brand p-5 text-brand-ink md:col-span-1">
@@ -82,51 +176,11 @@ export default async function AppHome() {
         </div>
 
         <div className="flex flex-col gap-3 md:col-span-2">
-          {todo.length === 0 ? (
-            <div className="flex flex-1 flex-col justify-center gap-3 rounded-3xl border border-line p-5">
-              <p className="font-semibold">لا توجد طلبات بانتظارك ✓</p>
-              <p className="text-sm text-muted">
-                لتسجيل دفعة نقدية أو سلفة، أنشئ معاملة جديدة ليؤكدها الطرف الآخر.
-              </p>
-              <Link
-                href="/app/new"
-                className="flex h-12 w-fit items-center rounded-2xl bg-brand px-5 font-semibold text-brand-ink hover:opacity-90"
-              >
-                + معاملة جديدة
-              </Link>
-            </div>
-          ) : (
-            todo.slice(0, 3).map((t) => {
-              const other = counterpart(t, user.id);
-              const turn = myTurn(t, user.id)!;
-              const dispute = turn.startsWith("dispute");
-              return (
-                <Link
-                  key={t.id}
-                  href={`/app/tx/${t.id}`}
-                  className={`flex items-center gap-3 rounded-3xl border-2 p-4 ${dispute ? "border-dispute-line bg-dispute-bg" : "border-brand bg-surface"}`}
-                >
-                  <Avatar id={other.id} name={other.full_name} />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-xs font-semibold text-brand">
-                      {dispute ? "⚠ متنازع عليها" : "بانتظار إجرائك"}
-                    </span>
-                    <span className="truncate font-semibold">
-                      {TURN_TEXT[turn](firstName(other.full_name))}
-                    </span>
-                    <span className="truncate text-sm text-muted">{t.reason}</span>
-                  </span>
-                  <span className="text-lg font-bold" dir="ltr">
-                    {formatKD(t.amount_fils)}
-                  </span>
-                </Link>
-              );
-            })
-          )}
-          {todo.length > 3 && (
-            <Link href="/app/requests" className="text-sm font-semibold text-brand">
-              كل الطلبات ({todo.length})
-            </Link>
+          <QuickActions canCreate={canCreate} />
+          {todo.length === 0 && (
+            <p className="rounded-2xl bg-ok-bg px-4 py-3 text-center text-sm font-semibold text-ok-ink">
+              لا توجد طلبات بانتظارك ✓
+            </p>
           )}
         </div>
       </section>
@@ -220,6 +274,7 @@ export default async function AppHome() {
           </div>
         )}
       </section>
+      <GuideBubbles steps={GUIDE} />
     </div>
   );
 }

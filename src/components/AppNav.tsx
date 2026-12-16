@@ -51,6 +51,7 @@ export function AppNav({ pending }: { pending: number }) {
       <Link
         key={it.href}
         href={it.href}
+        data-guide={it.badge ? "requests" : undefined}
         aria-current={on ? "page" : undefined}
         className={`flex flex-1 flex-col items-center gap-1 py-2 text-xs ${on ? "font-semibold text-brand" : "text-muted"}`}
       >
@@ -100,6 +101,7 @@ export function AppNav({ pending }: { pending: number }) {
               <Link
                 key={it.href}
                 href={it.href}
+                data-guide={it.badge ? "requests" : undefined}
                 aria-current={on ? "page" : undefined}
                 className={`flex h-12 items-center gap-3 rounded-xl px-3 ${on ? "bg-surface font-semibold text-brand" : "text-muted hover:bg-surface hover:text-ink"}`}
               >

@@ -13,6 +13,7 @@ import { TxActions } from "./TxActions";
 import { EmailOrGuest } from "@/components/GuestBadge";
 import { TrustLine } from "@/components/TrustLine";
 import { LoanPanel } from "./LoanPanel";
+import { StageCard } from "./StageCard";
 
 export const metadata: Metadata = { title: "المعاملة" };
 
@@ -28,40 +29,6 @@ const EVENT_LABEL: Record<string, string> = {
   objection: "اعتراض",
   objection_reply: "ردّ على الاعتراض",
 };
-
-function Steps({ tx }: { tx: Tx }) {
-  const doneCount = tx.status === "confirmed" ? 3 : tx.payer_confirmed_at ? 2 : 1;
-  const names = ["الطلب", "التسليم", "الاستلام"];
-  return (
-    <ol className="flex items-start" aria-label="خطوات التأكيد">
-      {names.map((n, i) => {
-        const done = i < doneCount;
-        const current = i === doneCount;
-        return (
-          <li key={n} className="flex flex-1 items-start">
-            <span className="flex w-16 flex-col items-center gap-1">
-              <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-bold ${
-                  done
-                    ? "border-brand bg-brand text-brand-ink"
-                    : current
-                      ? "border-brand text-brand"
-                      : "border-line text-muted"
-                }`}
-              >
-                {done ? "✓" : i + 1}
-              </span>
-              <span className={`text-xs ${current ? "font-bold text-brand" : done ? "text-brand" : "text-muted"}`}>
-                {n}
-              </span>
-            </span>
-            {i < 2 && <span className={`mt-4 h-0.5 flex-1 ${i < doneCount - 1 ? "bg-brand" : "bg-line"}`} />}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
 
 export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
   const { id } = await params;
@@ -127,7 +94,7 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
         <StatusBadge tx={tx} />
       </div>
 
-      {tx.status === "pending" && <Steps tx={tx} />}
+      {tx.status === "pending" && <StageCard tx={tx} iPay={iPay} other={otherFirst} />}
 
       <section
         className={`flex flex-col items-center gap-1 rounded-3xl p-5 text-center ${
@@ -183,14 +150,6 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
       {tx.status === "pending" && <TrustLine stats={stats} name={otherFirst} />}
 
       {/* What's happening now */}
-      {tx.status === "pending" && turn === null && (
-        <p className="rounded-2xl bg-surface p-4 text-center text-sm leading-7" role="status">
-          {iPay
-            ? `بانتظار تأكيد ${otherFirst} للاستلام. لا تغادر قبل ظهور التأكيد هنا على هاتفك.`
-            : `بانتظار تأكيد ${otherFirst} للتسليم، ثم تؤكد أنت الاستلام.`}
-          <span className="mt-1 block text-xs text-muted">تتحدّث الصفحة تلقائياً</span>
-        </p>
-      )}
       {turn === "payer_hand_over" && (
         <p className="rounded-2xl bg-surface p-4 text-center text-sm leading-7">
           اضغط «سلّمت» لحظة تسليم المبلغ، ولا تغادر قبل ظهور رسالة:{" "}

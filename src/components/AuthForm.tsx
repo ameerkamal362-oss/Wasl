@@ -124,6 +124,30 @@ export function AuthForm({
           {pending ? "يرجى الانتظار..." : isSignup ? "إنشاء الحساب" : "تسجيل الدخول"}
         </button>
       </form>
+
+      {!next && (
+        <Link
+          href="/scan"
+          className="flex items-center gap-3 rounded-2xl border border-dashed border-line p-4 hover:bg-surface"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 18h2v2h-2z"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+          <span className="flex flex-1 flex-col">
+            <b className="text-sm">تستلم مبلغاً؟ أكمل كضيف</b>
+            <span className="text-xs text-muted">امسح رمز المعاملة دون إنشاء حساب</span>
+          </span>
+          <span className="text-brand" aria-hidden="true">‹</span>
+        </Link>
+      )}
     </div>
   );
 }

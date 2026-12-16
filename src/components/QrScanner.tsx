@@ -16,8 +16,33 @@ export function codeFromScan(text: string): string | null {
   }
 }
 
+/** Pulls "/c/<token>" out of a scanned transaction QR (same site only). */
+export function claimPathFromScan(text: string): string | null {
+  try {
+    const url = new URL(text.trim());
+    if (url.origin !== window.location.origin) return null;
+    return /^\/c\/[0-9a-f]{32}$/.test(url.pathname) ? url.pathname : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Full-screen camera that reads one Wasl QR, then closes. */
-export function QrScanner({ onCode, onClose }: { onCode: (code: string) => void; onClose: () => void }) {
+export function QrScanner({
+  onCode,
+  onClose,
+  parse = codeFromScan,
+  title = "امسح رمز الطرف الآخر",
+  hint = "وجّه الكاميرا نحو الرمز في صفحة «رمزي» لدى الطرف الآخر",
+  wrong = "هذا ليس رمز وصل. امسح الرمز من صفحة «رمزي» لدى الطرف الآخر.",
+}: {
+  onCode: (code: string) => void;
+  onClose: () => void;
+  parse?: (text: string) => string | null;
+  title?: string;
+  hint?: string;
+  wrong?: string;
+}) {
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,13 +56,13 @@ export function QrScanner({ onCode, onClose }: { onCode: (code: string) => void;
       const s = new QrScannerLib(
         video.current,
         (res) => {
-          const code = codeFromScan(res.data);
+          const code = parse(res.data);
           if (code) {
             s.stop();
             if ("vibrate" in navigator) navigator.vibrate?.(30);
             onCode(code);
           } else {
-            setError("هذا ليس رمز وصل. امسح الرمز من صفحة «رمزي» لدى الطرف الآخر.");
+            setError(wrong);
           }
         },
         { preferredCamera: "environment", highlightScanRegion: true, maxScansPerSecond: 8 },
@@ -46,7 +71,7 @@ export function QrScanner({ onCode, onClose }: { onCode: (code: string) => void;
       try {
         await s.start();
       } catch {
-        setError("تعذّر فتح الكاميرا. اسمح للموقع باستخدام الكاميرا من إعدادات المتصفح، أو استخدم البريد الإلكتروني.");
+        setError("تعذّر فتح الكاميرا. اسمح للموقع باستخدام الكاميرا من إعدادات المتصفح ثم حاول مرة أخرى.");
       }
     })();
 
@@ -55,17 +80,17 @@ export function QrScanner({ onCode, onClose }: { onCode: (code: string) => void;
       scanner?.stop();
       scanner?.destroy();
     };
-  }, [onCode]);
+  }, [onCode, parse, wrong]);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="مسح رمز الطرف الآخر"
+      aria-label={title}
       className="fixed inset-0 z-50 flex flex-col bg-black text-white"
     >
       <div className="flex items-center justify-between p-4">
-        <p className="font-semibold">امسح رمز الطرف الآخر</p>
+        <p className="font-semibold">{title}</p>
         <button
           type="button"
           onClick={onClose}
@@ -79,7 +104,7 @@ export function QrScanner({ onCode, onClose }: { onCode: (code: string) => void;
         <video ref={video} className="h-full w-full object-cover" muted playsInline />
       </div>
       <p className="p-4 text-center text-sm" role="status">
-        {error ?? "وجّه الكاميرا نحو الرمز في صفحة «رمزي» لدى الطرف الآخر"}
+        {error ?? hint}
       </p>
     </div>
   );
