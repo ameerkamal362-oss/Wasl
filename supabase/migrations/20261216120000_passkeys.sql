@@ -137,8 +137,9 @@ begin
   if exists (select 1 from public.profiles where id = v_uid and is_guest) then
     return jsonb_build_object('ok', false, 'error', 'guest_cannot_create');
   end if;
-  if p_id is null or p_id !~ '^[A-Za-z0-9_-]{16,1400}$'
-     or p_public_key is null or p_public_key !~ '^[A-Za-z0-9_-]{20,2000}$' then
+  if p_id is null or p_id !~ '^[A-Za-z0-9_-]+$' or length(p_id) not between 16 and 1400
+     or p_public_key is null or p_public_key !~ '^[A-Za-z0-9_-]+$'
+     or length(p_public_key) not between 20 and 2000 then
     return jsonb_build_object('ok', false, 'error', 'validation_failed');
   end if;
   if p_pin is null or p_pin !~ '^[0-9]{4,6}$' then
