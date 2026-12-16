@@ -37,10 +37,12 @@ const CORAL = "#F97066";
  */
 async function buildPdf(r: ReceiptData, t: ReturnType<typeof useT>, rtl: boolean, url: string) {
   const family = getComputedStyle(document.body).fontFamily;
-  await Promise.all([
+  // Make sure the Arabic font is ready before drawing. A failed load only means a fallback font.
+  await Promise.allSettled([
     document.fonts.load(`400 32px ${family}`, "وصل abc"),
     document.fonts.load(`700 32px ${family}`, "وصل abc"),
   ]);
+  await document.fonts.ready;
 
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -107,6 +109,15 @@ async function buildPdf(r: ReceiptData, t: ReturnType<typeof useT>, rtl: boolean
   text(t("كل كاش بوصل"), afterLogo, 168, { size: 28, color: "#E0E7FF" });
   text(t("إيصال مؤكد"), end, 128, { size: 34, bold: true, color: "#fff", align: "end" });
 
+  // Verify QR on the other side of the amount
+  const qrSize = 230;
+  const qrTop = 262;
+  const qr = document.createElement("canvas");
+  await QRCode.toCanvas(qr, url, { width: qrSize, margin: 1, color: { dark: INK, light: "#ffffff" } });
+  const qrX = rtl ? M : W - M - qrSize;
+  c.drawImage(qr, qrX, qrTop, qrSize, qrSize);
+  text(t("امسح للتحقق"), qrX + qrSize / 2, qrTop + qrSize + 36, { size: 24, color: MUTED, align: "center" });
+
   // Status pill
   let y = 300;
   const pill = `✓ ${t("مؤكد من الطرفين")}`;
@@ -121,13 +132,13 @@ async function buildPdf(r: ReceiptData, t: ReturnType<typeof useT>, rtl: boolean
   // Amount
   y += 130;
   text(`${r.amount} ${t("د.ك")}`, start, y, { size: 96, bold: true, color: INK, dir: rtl ? "rtl" : "ltr" });
-  for (const line of wrap(r.words, W - 2 * M, 30, true)) {
+  for (const line of wrap(r.words, W - 2 * M - qrSize - 60, 30, true)) {
     y += 52;
     text(line, start, y, { size: 30, bold: true, color: BRAND });
   }
 
   // Details table
-  y += 60;
+  y = Math.max(y, qrTop + qrSize + 40) + 50;
   const rows: [string, string, string?][] = [
     [t("رقم الإيصال"), r.number],
     [t("النوع"), r.kind],
@@ -148,16 +159,16 @@ async function buildPdf(r: ReceiptData, t: ReturnType<typeof useT>, rtl: boolean
     c.moveTo(M, y);
     c.lineTo(W - M, y);
     c.stroke();
-    y += 56;
-    text(k, start, y, { size: 28, color: MUTED });
-    const lines = wrap(v, valueMax, 30, true);
-    lines.forEach((line, i) => text(line, valueX, y + i * 44, { size: 30, bold: true }));
-    y += (lines.length - 1) * 44;
+    y += 50;
+    text(k, start, y, { size: 26, color: MUTED });
+    const lines = wrap(v, valueMax, 28, true);
+    lines.forEach((line, i) => text(line, valueX, y + i * 40, { size: 28, bold: true }));
+    y += (lines.length - 1) * 40;
     if (sub) {
-      y += 42;
-      text(sub, valueX, y, { size: 24, color: MUTED, dir: sub.includes("@") ? "ltr" : undefined, align: "start" });
+      y += 38;
+      text(sub, valueX, y, { size: 22, color: MUTED, dir: sub.includes("@") ? "ltr" : undefined, align: "start" });
     }
-    y += 34;
+    y += 30;
   }
   c.beginPath();
   c.moveTo(M, y);
@@ -169,18 +180,13 @@ async function buildPdf(r: ReceiptData, t: ReturnType<typeof useT>, rtl: boolean
     text(`⚠ ${t("على هذا الإيصال اعتراض. افتح رابط التحقق لقراءته.")}`, start, y, { size: 26, color: "#9A3412" });
   }
 
-  // Verify QR
-  const qrSize = 260;
-  const qrY = H - 520;
-  const qr = document.createElement("canvas");
-  await QRCode.toCanvas(qr, url, { width: qrSize, margin: 1, color: { dark: INK, light: "#ffffff" } });
-  const qrX = rtl ? M : W - M - qrSize;
-  c.drawImage(qr, qrX, qrY, qrSize, qrSize);
-  const capX = rtl ? W - M : M;
-  text(t("للتحقق من هذا الإيصال"), capX, qrY + 70, { size: 34, bold: true });
-  text(t("امسح الرمز أو افتح الرابط:"), capX, qrY + 124, { size: 28, color: MUTED });
-  text(url.replace(/^https?:\/\//, ""), capX, qrY + 176, { size: 26, color: BRAND, dir: "ltr", align: "start" });
-  text(t("يعرض الرابط حالة الإيصال الحالية من خوادم وصل."), capX, qrY + 226, { size: 22, color: MUTED });
+  // Verify link
+  y += 70;
+  text(t("للتحقق من هذا الإيصال:"), start, y, { size: 28, bold: true });
+  y += 46;
+  text(url.replace(/^https?:\/\//, ""), start, y, { size: 26, color: BRAND, dir: "ltr", align: "start" });
+  y += 40;
+  text(t("يعرض الرابط حالة الإيصال الحالية من خوادم وصل."), start, y, { size: 22, color: MUTED });
 
   // Footer
   c.fillStyle = "#F5F5FF";
@@ -230,7 +236,8 @@ export function ShareReceipt({ receipt }: { receipt: ReceiptData }) {
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       setState("saved");
       setTimeout(() => setState("idle"), 2500);
-    } catch {
+    } catch (e) {
+      console.error("receipt pdf", e);
       setState("error");
     }
   }
