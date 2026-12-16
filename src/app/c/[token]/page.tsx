@@ -158,8 +158,8 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
   const headline = t(
     d.kind === "loan"
       ? iReceive
-        ? "{name} يُقرضك"
-        : "أنت تُقرض {name}"
+        ? "{name} يُسلِّفك"
+        : "أنت تُسلِّف {name}"
       : iReceive
         ? "{name} يسلّمك مبلغاً نقدياً"
         : "أنت تدفع لـ{name} مبلغاً نقدياً",

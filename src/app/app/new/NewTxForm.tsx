@@ -85,8 +85,8 @@ export function NewTxForm({
         ? "أنت تدفع مبلغاً نقدياً"
         : "أنت تستلم مبلغاً نقدياً"
       : direction === "pay"
-        ? "أنت تُقرض"
-        : "أنت تقترض",
+        ? "أنت تُسلِّف"
+        : "أنت تستلف",
   );
   const other = person?.full_name.split(" ")[0] ?? t("الطرف الآخر");
 
@@ -119,8 +119,8 @@ export function NewTxForm({
           { v: "receive" as const, l: "أنا المستلم" },
         ]
       : [
-          { v: "pay" as const, l: "أنا المُقرض" },
-          { v: "receive" as const, l: "أنا المقترض" },
+          { v: "pay" as const, l: "أنا اللي بسلّف" },
+          { v: "receive" as const, l: "أنا اللي بستلف" },
         ];
 
   return (
@@ -136,6 +136,15 @@ export function NewTxForm({
         ]}
       />
       <Segmented name="direction" label="الاتجاه" value={direction} onChange={setDirection} options={dirOptions} />
+      {kind === "cash" && direction === "receive" && (
+        <Link
+          href="/scan"
+          className="-mt-2 flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3 text-sm"
+        >
+          <span className="text-muted">{t("الأسهل: اطلب من الدافع أن يعرض رمزه، ثم امسحه.")}</span>
+          <span className="shrink-0 font-semibold text-brand">{t("امسح الرمز ←")}</span>
+        </Link>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="amount" className="text-sm text-muted">
@@ -347,7 +356,7 @@ export function NewTxForm({
             ? direction === "pay"
               ? "يتم التسليم والطرفان معاً: تضغط أنت «سلّمت»، ثم يضغط {name} «استلمت» بعد استلام المبلغ. لا تغادر قبل أن تظهر لديك رسالة «أكّد {name} الاستلام»."
               : "يتم التسليم والطرفان معاً: يضغط {name} «سلّمت» أولاً، ثم تضغط أنت «استلمت» بعد استلام المبلغ وعدّه."
-            : "تُؤكَّد السلفة بالطريقة نفسها: يضغط المُقرض «سلّمت» ويضغط المقترض «استلمت». وتُؤكَّد كل دفعة سداد لاحقاً من الطرفين.",
+            : "تُؤكَّد السلفة بالطريقة نفسها: يضغط المُسلِّف «سلّمت» ويضغط المستلِف «استلمت». وتُؤكَّد كل دفعة سداد لاحقاً من الطرفين.",
           { name: other },
         )}
       </p>

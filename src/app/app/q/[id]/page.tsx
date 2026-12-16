@@ -74,8 +74,8 @@ export default async function ClaimQrPage({ params }: PageProps<"/app/q/[id]">) 
   const what = t(
     claim.kind === "loan"
       ? claim.creator_pays
-        ? "أنت تُقرض"
-        : "أنت تقترض"
+        ? "أنت تُسلِّف"
+        : "أنت تستلف"
       : claim.creator_pays
         ? "أنت تدفع مبلغاً نقدياً"
         : "أنت تستلم مبلغاً نقدياً",

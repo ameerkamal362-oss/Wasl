@@ -70,8 +70,8 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
         : "{name} يسدّد لك"
       : tx.kind === "loan"
         ? iPay
-          ? "أنت تُقرض {name}"
-          : "{name} يُقرضك"
+          ? "أنت تُسلِّف {name}"
+          : "{name} يُسلِّفك"
         : iPay
           ? "أنت تسلّم {name} مبلغاً نقدياً"
           : "{name} يسلّمك مبلغاً نقدياً",

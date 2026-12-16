@@ -69,8 +69,12 @@ export async function LoanPanel({ s, repayments, otherFirst }: { s: LoanSummary;
           <span>{t("دفعة بقيمة {amount} بانتظار التأكيد", { amount: formatKD(pending.amount_fils) })}</span>
           <span className="text-brand">{t("فتح ←")}</span>
         </Link>
+      ) : iLent ? (
+        <p className="rounded-2xl bg-surface p-4 text-center text-sm leading-6 text-muted">
+          {t("بانتظار أن يسدّد {name}. ستصلك رسالة عندما يرسل دفعة لتأكيدها.", { name: otherFirst })}
+        </p>
       ) : (
-        <RepayForm loanId={loan.id} open={open} otherName={otherFirst} iLent={iLent} />
+        <RepayForm loanId={loan.id} open={open} otherName={otherFirst} iLent={false} />
       )}
 
       <div className="flex flex-col gap-1">
