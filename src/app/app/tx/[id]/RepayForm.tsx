@@ -4,12 +4,15 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { amountWords, formatKD, parseKD } from "@/lib/money";
 import { createRepayment } from "./actions";
+import { useLang, useT } from "@/lib/i18n/client";
 
 type Props = { loanId: string; open: number; otherName: string; iLent: boolean };
 
 /** Pick how much is being paid back: all, half, or another amount. */
 export function RepayForm({ loanId, open, otherName, iLent }: Props) {
   const router = useRouter();
+  const t = useT();
+  const lang = useLang();
   const half = Math.round(open / 2);
   const [show, setShow] = useState(false);
   const [choice, setChoice] = useState<"all" | "half" | "other">("all");
@@ -28,7 +31,7 @@ export function RepayForm({ loanId, open, otherName, iLent }: Props) {
         onClick={() => setShow(true)}
         className="h-14 rounded-2xl bg-brand text-lg font-bold text-brand-ink hover:opacity-90"
       >
-        تسجيل دفعة سداد
+        {t("تسجيل دفعة سداد")}
       </button>
     );
   }
@@ -60,12 +63,12 @@ export function RepayForm({ loanId, open, otherName, iLent }: Props) {
   );
 
   return (
-    <section aria-label="دفعة سداد" className="flex flex-col gap-3 rounded-3xl border border-line p-4">
-      <p className="font-semibold">{iLent ? `كم سدّد لك ${otherName}؟` : `كم تسدّد لـ${otherName}؟`}</p>
+    <section aria-label={t("دفعة سداد")} className="flex flex-col gap-3 rounded-3xl border border-line p-4">
+      <p className="font-semibold">{t(iLent ? "كم سدّد لك {name}؟" : "كم تسدّد لـ{name}؟", { name: otherName })}</p>
       <div className="flex flex-wrap gap-2">
-        {chip("all", `كامل المتبقي · ${formatKD(open)}`)}
-        {open > 1 && chip("half", `النصف · ${formatKD(half)}`)}
-        {chip("other", "مبلغ آخر")}
+        {chip("all", `${t("كامل المتبقي")} · ${formatKD(open)}`)}
+        {open > 1 && chip("half", `${t("النصف")} · ${formatKD(half)}`)}
+        {chip("other", t("مبلغ آخر"))}
       </div>
       {choice === "other" && (
         <input
@@ -79,28 +82,28 @@ export function RepayForm({ loanId, open, otherName, iLent }: Props) {
             if (f !== null) setText(formatKD(f));
           }}
           placeholder="0.000"
-          aria-label="المبلغ بالدينار"
+          aria-label={t("المبلغ بالدينار")}
           className="h-16 rounded-2xl border-2 border-brand bg-card text-center text-3xl font-bold"
         />
       )}
       {amount !== null && amount > 0 && (
-        <p className="text-center text-sm font-semibold text-brand">{amountWords(amount)}</p>
+        <p className="text-center text-sm font-semibold text-brand">{amountWords(amount, lang)}</p>
       )}
       {tooMuch && (
         <p role="alert" className="rounded-xl bg-warn-bg px-3 py-2 text-center text-sm text-warn-ink">
-          المبلغ أكبر من المتبقي ({formatKD(open)} د.ك).
+          {t("المبلغ أكبر من المتبقي ({amount} د.ك).", { amount: formatKD(open) })}
         </p>
       )}
       {valid && (
         <p className="rounded-2xl bg-surface p-3 text-sm leading-7">
-          {iLent ? `${otherName} يسدّد لك` : `أنت تسدّد لـ${otherName}`} <b dir="ltr">{formatKD(amount!)}</b> د.ك
+          {t(iLent ? "{name} يسدّد لك" : "أنت تسدّد لـ{name}", { name: otherName })} <b dir="ltr">{formatKD(amount!)}</b> {t("د.ك")}
           <br />
-          المتبقي بعدها: <b dir="ltr">{formatKD(open - amount!)}</b> د.ك
+          {t("المتبقي بعدها:")} <b dir="ltr">{formatKD(open - amount!)}</b> {t("د.ك")}
         </p>
       )}
       {error && (
         <p role="alert" className="rounded-xl bg-warn-bg px-3 py-2 text-center text-sm text-warn-ink">
-          {error}
+          {t(error)}
         </p>
       )}
       <button
@@ -109,15 +112,18 @@ export function RepayForm({ loanId, open, otherName, iLent }: Props) {
         disabled={!valid || pending}
         className="h-14 rounded-2xl bg-brand text-lg font-bold text-brand-ink disabled:opacity-50"
       >
-        {pending ? "يرجى الانتظار..." : iLent ? `إرسال الطلب إلى ${otherName}` : "المتابعة إلى التسليم"}
+        {pending ? t("يرجى الانتظار...") : iLent ? t("إرسال الطلب إلى {name}", { name: otherName }) : t("المتابعة إلى التسليم")}
       </button>
       <p className="text-center text-xs text-muted">
-        {iLent
-          ? `يصل الطلب إلى ${otherName} فوراً دون رمز QR. يؤكد هو التسليم وتؤكد أنت الاستلام، كلٌّ برقمه السري.`
-          : `يصل الطلب إلى ${otherName} فوراً دون رمز QR. تؤكد أنت التسليم ويؤكد هو الاستلام، كلٌّ برقمه السري.`}
+        {t(
+          iLent
+            ? "يصل الطلب إلى {name} فوراً دون رمز QR. يؤكد هو التسليم وتؤكد أنت الاستلام، كلٌّ برقمه السري."
+            : "يصل الطلب إلى {name} فوراً دون رمز QR. تؤكد أنت التسليم ويؤكد هو الاستلام، كلٌّ برقمه السري.",
+          { name: otherName },
+        )}
       </p>
       <button type="button" onClick={() => setShow(false)} className="h-10 text-sm text-muted">
-        رجوع
+        {t("رجوع")}
       </button>
     </section>
   );

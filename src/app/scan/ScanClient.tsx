@@ -3,8 +3,10 @@
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { QrScanner, claimPathFromScan } from "@/components/QrScanner";
+import { useT } from "@/lib/i18n/client";
 
 export function ScanClient() {
+  const t = useT();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const onCode = useCallback(
@@ -31,7 +33,7 @@ export function ScanClient() {
             strokeLinecap="round"
           />
         </svg>
-        افتح الكاميرا
+        {t("افتح الكاميرا")}
       </button>
       {open && (
         <QrScanner

@@ -4,8 +4,10 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PinPad } from "@/components/PinPad";
 import { savePin } from "./actions";
+import { useT } from "@/lib/i18n/client";
 
 export function PinSetup({ next: dest }: { next: string }) {
+  const t = useT();
   const router = useRouter();
   const [stage, setStage] = useState<"enter" | "confirm">("enter");
   const [first, setFirst] = useState("");
@@ -40,18 +42,18 @@ export function PinSetup({ next: dest }: { next: string }) {
   return (
     <div className="flex flex-col items-center gap-6">
       <p className="text-center font-semibold">
-        {stage === "enter" ? "أدخل رقماً سرياً جديداً (من 4 إلى 6 أرقام)" : "أعد إدخال الرقم نفسه للتأكيد"}
+        {stage === "enter" ? t("أدخل رقماً سرياً جديداً (من 4 إلى 6 أرقام)") : t("أعد إدخال الرقم نفسه للتأكيد")}
       </p>
       <PinPad
         key={stage}
         value={value}
         onChange={setValue}
         disabled={pending}
-        label={stage === "enter" ? "الرقم السري" : "تأكيد الرقم السري"}
+        label={stage === "enter" ? t("الرقم السري") : t("تأكيد الرقم السري")}
       />
       {error && (
         <p role="alert" className="w-full max-w-xs rounded-xl bg-warn-bg px-4 py-3 text-center text-sm text-warn-ink">
-          {error}
+          {t(error)}
         </p>
       )}
       <div className="flex w-full max-w-xs flex-col gap-2">
@@ -61,7 +63,7 @@ export function PinSetup({ next: dest }: { next: string }) {
           disabled={pending || value.length < 4}
           className="h-13 rounded-2xl bg-brand text-lg font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
         >
-          {pending ? "يرجى الانتظار..." : stage === "enter" ? "التالي" : "حفظ الرقم السري"}
+          {pending ? t("يرجى الانتظار...") : stage === "enter" ? t("التالي") : t("حفظ الرقم السري")}
         </button>
         {stage === "confirm" && !pending && (
           <button
@@ -72,7 +74,7 @@ export function PinSetup({ next: dest }: { next: string }) {
             }}
             className="h-11 text-sm text-muted"
           >
-            رجوع
+            {t("رجوع")}
           </button>
         )}
       </div>

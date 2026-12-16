@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "@/lib/i18n/client";
 
 /** Countdown + jumps to the transaction the moment someone scans the code. */
 export function ClaimLive({ id, expiresAt, live }: { id: string; expiresAt: string; live: boolean }) {
   const router = useRouter();
+  const tr = useT();
   const [left, setLeft] = useState<number | null>(null);
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export function ClaimLive({ id, expiresAt, live }: { id: string; expiresAt: stri
   return (
     <p className="flex items-center gap-2 text-sm text-muted" role="timer" aria-live="off">
       <span className="h-2 w-2 animate-pulse rounded-full bg-accent" aria-hidden="true" />
-      بانتظار مسح الرمز · المتبقي <span dir="ltr">{left === null ? "--:--" : `${m}:${s}`}</span>
+      {tr("بانتظار مسح الرمز · المتبقي")} <span dir="ltr">{left === null ? "--:--" : `${m}:${s}`}</span>
     </p>
   );
 }

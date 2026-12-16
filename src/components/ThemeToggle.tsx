@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useT } from "@/lib/i18n/client";
 
 type Theme = "light" | "dark";
 
@@ -17,7 +18,8 @@ function subscribe(onChange: () => void) {
 export function ThemeToggle({ withLabel = false }: { withLabel?: boolean }) {
   const theme = useSyncExternalStore(subscribe, read, () => "light" as Theme);
   const next: Theme = theme === "dark" ? "light" : "dark";
-  const label = theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن";
+  const t = useT();
+  const label = theme === "dark" ? t("الوضع الفاتح") : t("الوضع الداكن");
 
   function toggle() {
     document.documentElement.dataset.theme = next;

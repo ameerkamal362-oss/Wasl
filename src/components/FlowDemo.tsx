@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 import { LogoMark } from "@/components/Logo";
 
 /**
@@ -21,6 +22,7 @@ const STEP_MS = 6500;
 const LAST_EXTRA = 2000;
 
 export function FlowDemo() {
+  const t = useT();
   const [step, setStep] = useState(0);
   const [reduced, setReduced] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -69,14 +71,14 @@ export function FlowDemo() {
             next();
           }
         }}
-        aria-label={`الخطوة التالية: ${STEPS[(step + 1) % STEPS.length].title}`}
+        aria-label={t("الخطوة التالية: {title}", { title: t(STEPS[(step + 1) % STEPS.length].title) })}
         className="group flex w-full cursor-pointer items-start justify-center gap-3 rounded-3xl py-2 select-none sm:gap-8 [&_*]:pointer-events-none"
       >
-        <Phone who="عامر" role="الدافع" tone="brand">
+        <Phone who={t("عامر")} role={t("الدافع")} tone="brand">
           <AmerScreen step={step} />
         </Phone>
         <Wire active={step === 2 || step === 3} done={step === 4} />
-        <Phone who="أحمد" role="المستلم" tone="accent">
+        <Phone who={t("أحمد")} role={t("المستلم")} tone="accent">
           <AhmadScreen step={step} />
         </Phone>
       </div>
@@ -93,28 +95,28 @@ export function FlowDemo() {
         </span>
         <p aria-live="polite" className="min-h-16">
           <span className="block text-lg font-bold">
-            {step + 1}. {STEPS[step].title}
+            {step + 1}. {t(STEPS[step].title)}
           </span>
-          <span className="text-muted">{STEPS[step].body}</span>
+          <span className="text-muted">{t(STEPS[step].body)}</span>
         </p>
-        <div className="flex items-center gap-1" role="group" aria-label="التحكم بالعرض">
+        <div className="flex items-center gap-1" role="group" aria-label={t("التحكم بالعرض")}>
           <button
             type="button"
             onClick={prev}
-            aria-label="الخطوة السابقة"
+            aria-label={t("الخطوة السابقة")}
             className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink hover:bg-surface"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="ltr:-scale-x-100">
               <path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-        <div className="flex items-center" role="group" aria-label="خطوات العرض">
+        <div className="flex items-center" role="group" aria-label={t("خطوات العرض")}>
           {STEPS.map((s, i) => (
             <button
               key={s.title}
               type="button"
               onClick={() => setStep(i)}
-              aria-label={`الخطوة ${i + 1}: ${s.title}`}
+              aria-label={t("الخطوة {n}: {title}", { n: i + 1, title: t(s.title) })}
               aria-current={i === step ? "step" : undefined}
               className="flex h-11 w-9 items-center justify-center"
             >
@@ -129,10 +131,10 @@ export function FlowDemo() {
           <button
             type="button"
             onClick={next}
-            aria-label="الخطوة التالية"
+            aria-label={t("الخطوة التالية")}
             className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink hover:bg-surface"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="ltr:-scale-x-100">
               <path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
@@ -143,7 +145,7 @@ export function FlowDemo() {
             onClick={() => setPaused((p) => !p)}
             className="-mt-2 h-9 rounded-full px-3 text-sm text-muted hover:text-ink"
           >
-            {paused ? "▶ تشغيل تلقائي" : "❚❚ إيقاف مؤقت"}
+            {paused ? t("▶ تشغيل تلقائي") : t("❚❚ إيقاف مؤقت")}
           </button>
         )}
       </div>
@@ -198,12 +200,13 @@ function Screen({ show, children }: { show: boolean; children: React.ReactNode }
 }
 
 function Amount({ small }: { small?: boolean }) {
+  const t = useT();
   return (
     <span className="flex flex-col items-center">
       <b className={`whitespace-nowrap ${small ? "text-base sm:text-lg" : "text-xl sm:text-2xl"}`} dir="ltr">
-        20.000 <small className="text-[10px]">د.ك</small>
+        20.000 <small className="text-[10px]">{t("د.ك")}</small>
       </b>
-      <span className="text-[10px] text-brand">عشرون ديناراً</span>
+      <span className="text-[10px] text-brand">{t("عشرون ديناراً")}</span>
     </span>
   );
 }
@@ -235,6 +238,7 @@ function PinDots({ filling }: { filling: boolean }) {
 }
 
 function Done() {
+  const t = useT();
   return (
     <>
       <svg width="56" height="56" viewBox="0 0 48 48" className="wasl-pop mt-4">
@@ -250,9 +254,9 @@ function Done() {
         />
         <circle cx="39" cy="9" r="5" fill="var(--accent)" />
       </svg>
-      <b>تم تأكيد الإيصال</b>
+      <b>{t("تم تأكيد الإيصال")}</b>
       <Amount small />
-      <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">أكّدها الطرفان</span>
+      <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">{t("أكّدها الطرفان")}</span>
       <span className="text-[10px] text-muted" dir="ltr">
         WSL-2026-000123
       </span>
@@ -261,47 +265,48 @@ function Done() {
 }
 
 function AmerScreen({ step }: { step: number }) {
+  const t = useT();
   return (
     <>
       <Screen show={step === 0}>
-        <span className="text-muted">معاملة جديدة</span>
+        <span className="text-muted">{t("معاملة جديدة")}</span>
         <span className="flex w-full rounded-lg bg-surface p-0.5 text-[10px]">
-          <span className="flex-1 rounded-md bg-card py-1 font-semibold">دفعة نقدية</span>
-          <span className="flex-1 py-1 text-muted">سلفة</span>
+          <span className="flex-1 rounded-md bg-card py-1 font-semibold">{t("دفعة نقدية")}</span>
+          <span className="flex-1 py-1 text-muted">{t("سلفة")}</span>
         </span>
         <span className="mt-2 w-full rounded-xl border-2 border-brand py-2">
           <Amount />
         </span>
-        <span className="w-full rounded-lg bg-surface py-1.5 text-muted">حصتي من الكشتة</span>
-        <Btn>اعرض رمز QR</Btn>
+        <span className="w-full rounded-lg bg-surface py-1.5 text-muted">{t("حصتي من الكشتة")}</span>
+        <Btn>{t("اعرض رمز QR")}</Btn>
       </Screen>
       <Screen show={step === 1}>
-        <span className="text-muted">اطلب منه مسح الرمز</span>
+        <span className="text-muted">{t("اطلب منه مسح الرمز")}</span>
         <QrArt />
         <span className="flex items-center gap-1 text-[10px] text-muted">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-          بانتظار المسح · 9:41
+          {t("بانتظار المسح · 9:41")}
         </span>
         <Amount small />
       </Screen>
       <Screen show={step === 2}>
-        <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">مسح أحمد الرمز ✓</span>
-        <span className="text-muted">أنت تسلّم أحمد مبلغاً نقدياً</span>
+        <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">{t("مسح أحمد الرمز ✓")}</span>
+        <span className="text-muted">{t("أنت تسلّم أحمد مبلغاً نقدياً")}</span>
         <Amount />
-        <span className="mt-1 text-[10px] text-muted">رقمك السري</span>
+        <span className="mt-1 text-[10px] text-muted">{t("رقمك السري")}</span>
         <PinDots filling />
-        <Btn>سلّمت 20.000</Btn>
+        <Btn>{t("سلّمت 20.000")}</Btn>
       </Screen>
       <Screen show={step === 3}>
         <span className="mt-4 rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-brand">
-          ضغطت «سلّمت» ✓
+          {t("ضغطت «سلّمت» ✓")}
         </span>
         <Amount small />
         <span className="flex items-center gap-1 text-muted">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-          بانتظار تأكيد أحمد
+          {t("بانتظار تأكيد أحمد")}
         </span>
-        <span className="text-[10px] text-muted">لا تغادر قبل تأكيده</span>
+        <span className="text-[10px] text-muted">{t("لا تغادر قبل تأكيده")}</span>
       </Screen>
       <Screen show={step === 4}>
         <Done />
@@ -311,43 +316,44 @@ function AmerScreen({ step }: { step: number }) {
 }
 
 function AhmadScreen({ step }: { step: number }) {
+  const t = useT();
   return (
     <>
       <Screen show={step === 0}>
-        <span className="mt-6 text-muted">الكاميرا</span>
+        <span className="mt-6 text-muted">{t("الكاميرا")}</span>
         <span className="flex aspect-square w-4/5 items-center justify-center rounded-2xl bg-ink/85 text-[10px] text-white/70">
-          وجّهها نحو الرمز
+          {t("وجّهها نحو الرمز")}
         </span>
       </Screen>
       <Screen show={step === 1}>
-        <span className="text-muted">الكاميرا</span>
+        <span className="text-muted">{t("الكاميرا")}</span>
         <span className="relative flex aspect-square w-4/5 items-center justify-center overflow-hidden rounded-2xl bg-ink/85 p-3">
           <QrArt dim />
           <span className="wasl-scan absolute inset-x-2 h-0.5 rounded-full bg-accent shadow-[0_0_8px_var(--accent)]" />
         </span>
         <span className="mt-1 flex items-center gap-1 rounded-full bg-surface px-2 py-1 text-[10px]">
-          <LogoMark size={12} /> فتح وصل
+          <LogoMark size={12} /> {t("فتح وصل")}
         </span>
       </Screen>
       <Screen show={step === 2}>
-        <span className="text-muted">عامر يسلّمك مبلغاً نقدياً</span>
+        <span className="text-muted">{t("عامر يسلّمك مبلغاً نقدياً")}</span>
         <Amount />
-        <span className="text-[10px] text-muted">حصتي من الكشتة</span>
+        <span className="text-[10px] text-muted">{t("حصتي من الكشتة")}</span>
         <span className="w-full rounded-lg bg-surface p-1.5 text-[10px]">
-          <b>عامر</b> · <span dir="ltr">amer@…</span>
+          <b>{t("عامر")}</b> · <span dir="ltr">amer@…</span>
         </span>
         <span className="mt-auto mb-2 flex items-center gap-1 text-[10px] text-muted">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-          بانتظار تأكيد عامر للتسليم
+          {t("بانتظار تأكيد عامر للتسليم")}
         </span>
       </Screen>
       <Screen show={step === 3}>
-        <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">أكّد عامر التسليم</span>
+        <span className="rounded-full bg-ok-bg px-2 py-0.5 text-[10px] text-ok-ink">{t("أكّد عامر التسليم")}</span>
         <Amount />
-        <span className="mt-1 text-[10px] text-muted">رقمك السري</span>
+        <span className="mt-1 text-[10px] text-muted">{t("رقمك السري")}</span>
         <PinDots filling />
-        <Btn>استلمت 20.000</Btn>
-        <span className="-mt-1 mb-1 text-[10px] text-warn-ink">المبلغ غير صحيح؟ رفض</span>
+        <Btn>{t("استلمت 20.000")}</Btn>
+        <span className="-mt-1 mb-1 text-[10px] text-warn-ink">{t("المبلغ غير صحيح؟ رفض")}</span>
       </Screen>
       <Screen show={step === 4}>
         <Done />

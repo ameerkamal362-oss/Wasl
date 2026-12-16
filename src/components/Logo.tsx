@@ -1,3 +1,7 @@
+"use client";
+
+import { useT } from "@/lib/i18n/client";
+
 type LogoProps = { size?: number; withName?: boolean; className?: string };
 
 /** Wasl mark: indigo shield with a check and a coral dot. */
@@ -22,10 +26,11 @@ export function LogoMark({ size = 36 }: { size?: number }) {
 }
 
 export function Logo({ size = 36, withName = true, className = "" }: LogoProps) {
+  const t = useT();
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <LogoMark size={size} />
-      {withName && <span className="text-2xl font-bold">وصل</span>}
+      {withName && <span className="text-2xl font-bold">{t("وصل")}</span>}
     </span>
   );
 }

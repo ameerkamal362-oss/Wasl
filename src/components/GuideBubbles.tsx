@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 
 export type GuideStep = { target: string; title: string; text: string };
 
@@ -19,6 +20,7 @@ function findTarget(name: string): HTMLElement | null {
 
 /** First-visit tips that point at the real buttons. Shown once, skippable. */
 export function GuideBubbles({ steps: all }: { steps: GuideStep[] }) {
+  const t = useT();
   const [steps, setSteps] = useState<GuideStep[]>([]);
   const [i, setI] = useState<number | null>(null);
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -89,7 +91,7 @@ export function GuideBubbles({ steps: all }: { steps: GuideStep[] }) {
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="guide-title">
-      <button type="button" aria-label="إغلاق الإرشاد" className="absolute inset-0 cursor-default" onClick={finish} />
+      <button type="button" aria-label={t("إغلاق الإرشاد")} className="absolute inset-0 cursor-default" onClick={finish} />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute rounded-3xl ring-4 ring-white transition-all duration-300"
@@ -112,13 +114,13 @@ export function GuideBubbles({ steps: all }: { steps: GuideStep[] }) {
         />
         <div className="flex items-center justify-between">
           <b id="guide-title" className="text-base">
-            {step.title}
+            {t(step.title)}
           </b>
           <span className="text-xs text-muted">
-            {i + 1} من {steps.length}
+            {t("{n} من {total}", { n: i + 1, total: steps.length })}
           </span>
         </div>
-        <p className="text-sm leading-7 text-muted">{step.text}</p>
+        <p className="text-sm leading-7 text-muted">{t(step.text)}</p>
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -126,11 +128,11 @@ export function GuideBubbles({ steps: all }: { steps: GuideStep[] }) {
             autoFocus
             className="h-11 rounded-xl bg-brand px-5 font-semibold text-brand-ink hover:opacity-90"
           >
-            {i + 1 < steps.length ? "فهمت" : "ابدأ"}
+            {i + 1 < steps.length ? t("فهمت") : t("ابدأ")}
           </button>
           {i + 1 < steps.length && (
             <button type="button" onClick={finish} className="h-11 px-2 text-sm text-muted">
-              تخطَّ الكل
+              {t("تخطَّ الكل")}
             </button>
           )}
           <span className="flex-1" />

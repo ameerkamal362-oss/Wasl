@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n/client";
 
 /** Pulls a personal code out of a scanned Wasl QR (full link or bare code). */
 export function codeFromScan(text: string): string | null {
@@ -43,6 +44,7 @@ export function QrScanner({
   hint?: string;
   wrong?: string;
 }) {
+  const t = useT();
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,7 +64,7 @@ export function QrScanner({
             if ("vibrate" in navigator) navigator.vibrate?.(30);
             onCode(code);
           } else {
-            setError(wrong);
+            setError(t(wrong));
           }
         },
         { preferredCamera: "environment", highlightScanRegion: true, maxScansPerSecond: 8 },
@@ -71,7 +73,7 @@ export function QrScanner({
       try {
         await s.start();
       } catch {
-        setError("تعذّر فتح الكاميرا. اسمح للموقع باستخدام الكاميرا من إعدادات المتصفح ثم حاول مرة أخرى.");
+        setError(t("تعذّر فتح الكاميرا. اسمح للموقع باستخدام الكاميرا من إعدادات المتصفح ثم حاول مرة أخرى."));
       }
     })();
 
@@ -80,31 +82,31 @@ export function QrScanner({
       scanner?.stop();
       scanner?.destroy();
     };
-  }, [onCode, parse, wrong]);
+  }, [onCode, parse, wrong, t]);
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-label={t(title)}
       className="fixed inset-0 z-50 flex flex-col bg-black text-white"
     >
       <div className="flex items-center justify-between p-4">
-        <p className="font-semibold">{title}</p>
+        <p className="font-semibold">{t(title)}</p>
         <button
           type="button"
           onClick={onClose}
           className="h-11 rounded-xl bg-white/15 px-4 font-semibold"
           autoFocus
         >
-          إغلاق
+          {t("إغلاق")}
         </button>
       </div>
       <div className="relative flex flex-1 items-center justify-center overflow-hidden">
         <video ref={video} className="h-full w-full object-cover" muted playsInline />
       </div>
       <p className="p-4 text-center text-sm" role="status">
-        {error ?? hint}
+        {error ?? t(hint)}
       </p>
     </div>
   );

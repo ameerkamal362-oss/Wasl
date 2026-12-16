@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { DECLINE_LABEL, isDeclineReason } from "@/lib/claim";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Wherever you are in the app, when the other person does something on one of
@@ -15,19 +16,24 @@ import { DECLINE_LABEL, isDeclineReason } from "@/lib/claim";
 type Toast = { key: string; text: string; note?: string; href: string; tone: "ok" | "warn" | "info" };
 
 const EVENT_TEXT: Record<string, { text: string; tone: Toast["tone"] }> = {
-  scanned: { text: "مسح الرمز", tone: "info" },
-  payer_confirmed: { text: "أكّد التسليم", tone: "info" },
-  receiver_confirmed: { text: "أكّد الاستلام ✓ وأصبح الإيصال مؤكداً", tone: "ok" },
-  dispute_resolved: { text: "أكّد الاستلام وحُلّ النزاع ✓", tone: "ok" },
-  rejected: { text: "رفض المعاملة", tone: "warn" },
-  disputed: { text: "رفض بعد التسليم، والمعاملة الآن متنازع عليها", tone: "warn" },
-  cancelled: { text: "ألغى المعاملة", tone: "warn" },
-  objection: { text: "اعترض على الإيصال", tone: "warn" },
-  objection_reply: { text: "ردّ على الاعتراض", tone: "ok" },
+  scanned: { text: "{name} مسح الرمز", tone: "info" },
+  payer_confirmed: { text: "{name} أكّد التسليم", tone: "info" },
+  receiver_confirmed: { text: "{name} أكّد الاستلام ✓ وأصبح الإيصال مؤكداً", tone: "ok" },
+  dispute_resolved: { text: "{name} أكّد الاستلام وحُلّ النزاع ✓", tone: "ok" },
+  rejected: { text: "{name} رفض المعاملة", tone: "warn" },
+  disputed: { text: "{name} رفض بعد التسليم، والمعاملة الآن متنازع عليها", tone: "warn" },
+  cancelled: { text: "{name} ألغى المعاملة", tone: "warn" },
+  objection: { text: "{name} اعترض على الإيصال", tone: "warn" },
+  objection_reply: { text: "{name} ردّ على الاعتراض", tone: "ok" },
 };
 
 export function LiveToasts({ me }: { me: string }) {
   const router = useRouter();
+  const t = useT();
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const names = useRef(new Map<string, string>());
 
@@ -37,15 +43,15 @@ export function LiveToasts({ me }: { me: string }) {
     const nameOf = async (id: string) => {
       if (names.current.has(id)) return names.current.get(id)!;
       const { data } = await supabase.from("profiles").select("full_name").eq("id", id).maybeSingle();
-      const n = (data?.full_name as string | undefined)?.split(" ")[0] ?? "الطرف الآخر";
+      const n = (data?.full_name as string | undefined)?.split(" ")[0] ?? tRef.current("الطرف الآخر");
       names.current.set(id, n);
       return n;
     };
 
-    const push = (t: Toast) => {
-      setToasts((list) => [...list.filter((x) => x.key !== t.key), t].slice(-3));
-      if ("vibrate" in navigator) navigator.vibrate?.(t.tone === "warn" ? [60, 40, 60] : 40);
-      setTimeout(() => setToasts((list) => list.filter((x) => x.key !== t.key)), 7000);
+    const push = (toast: Toast) => {
+      setToasts((list) => [...list.filter((x) => x.key !== toast.key), toast].slice(-3));
+      if ("vibrate" in navigator) navigator.vibrate?.(toast.tone === "warn" ? [60, 40, 60] : 40);
+      setTimeout(() => setToasts((list) => list.filter((x) => x.key !== toast.key)), 7000);
       router.refresh();
     };
 
@@ -71,7 +77,7 @@ export function LiveToasts({ me }: { me: string }) {
             const kd = (Number(t.amount_fils) / 1000).toFixed(3);
             push({
               key: `e${ev.id}`,
-              text: `${await nameOf(ev.actor_id)} أرسل طلب دفعة سداد بقيمة ${kd} د.ك`,
+              text: tRef.current("{name} أرسل طلب دفعة سداد بقيمة {kd} د.ك", { name: await nameOf(ev.actor_id), kd }),
               href: `/app/tx/${ev.transaction_id}`,
               tone: "info",
             });
@@ -81,7 +87,7 @@ export function LiveToasts({ me }: { me: string }) {
           if (!what) return;
           push({
             key: `e${ev.id}`,
-            text: `${await nameOf(ev.actor_id)} ${what.text}`,
+            text: tRef.current(what.text, { name: await nameOf(ev.actor_id) }),
             note: ev.note ?? undefined,
             href: `/app/tx/${ev.transaction_id}`,
             tone: what.tone,
@@ -100,8 +106,8 @@ export function LiveToasts({ me }: { me: string }) {
             const who = (data as { viewer?: { full_name?: string } } | null)?.viewer?.full_name?.split(" ")[0];
             push({
               key: `d${row.id}`,
-              text: `${who ?? "الطرف الآخر"} رفض الرمز`,
-              note: row.decline_reason && isDeclineReason(row.decline_reason) ? DECLINE_LABEL[row.decline_reason] : undefined,
+              text: tRef.current("{name} رفض الرمز", { name: who ?? tRef.current("الطرف الآخر") }),
+              note: row.decline_reason && isDeclineReason(row.decline_reason) ? tRef.current(DECLINE_LABEL[row.decline_reason]) : undefined,
               href: `/app/q/${row.id}`,
               tone: "warn",
             });
@@ -122,33 +128,33 @@ export function LiveToasts({ me }: { me: string }) {
   if (!toasts.length) return null;
   return (
     <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex flex-col items-center gap-2 px-3" aria-live="assertive">
-      {toasts.map((t) => (
+      {toasts.map((toast) => (
         <div
-          key={t.key}
+          key={toast.key}
           role="alert"
           className={`wasl-fade pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl border p-3 shadow-lg ${
-            t.tone === "warn"
+            toast.tone === "warn"
               ? "border-warn-ink/30 bg-warn-bg text-warn-ink"
-              : t.tone === "ok"
+              : toast.tone === "ok"
                 ? "border-ok-ink/30 bg-ok-bg text-ok-ink"
                 : "border-brand/30 bg-card text-ink"
           }`}
         >
           <span className="flex min-w-0 flex-1 flex-col">
-            <b>{t.text}</b>
-            {t.note && <span className="truncate text-sm opacity-90">«{t.note}»</span>}
+            <b>{toast.text}</b>
+            {toast.note && <span className="truncate text-sm opacity-90">«{toast.note}»</span>}
           </span>
           <Link
-            href={t.href}
-            onClick={() => setToasts((l) => l.filter((x) => x.key !== t.key))}
+            href={toast.href}
+            onClick={() => setToasts((l) => l.filter((x) => x.key !== toast.key))}
             className="shrink-0 rounded-xl bg-card px-3 py-2 text-sm font-semibold text-ink"
           >
-            فتح
+            {t("فتح")}
           </Link>
           <button
             type="button"
-            aria-label="إغلاق"
-            onClick={() => setToasts((l) => l.filter((x) => x.key !== t.key))}
+            aria-label={t("إغلاق")}
+            onClick={() => setToasts((l) => l.filter((x) => x.key !== toast.key))}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg opacity-70"
           >
             ✕

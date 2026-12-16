@@ -1,19 +1,19 @@
 const TZ = "Asia/Kuwait";
 
-const dateFmt = new Intl.DateTimeFormat("ar-KW-u-nu-latn", {
-  timeZone: TZ, day: "numeric", month: "long", year: "numeric",
+type L = "ar" | "en";
+const LOCALE: Record<L, string> = { ar: "ar-KW-u-nu-latn", en: "en-GB" };
+const make = (opts: Intl.DateTimeFormatOptions) => ({
+  ar: new Intl.DateTimeFormat(LOCALE.ar, { timeZone: TZ, ...opts }),
+  en: new Intl.DateTimeFormat(LOCALE.en, { timeZone: TZ, ...opts }),
 });
-const timeFmt = new Intl.DateTimeFormat("ar-KW-u-nu-latn", {
-  timeZone: TZ, hour: "numeric", minute: "2-digit",
-});
-const shortFmt = new Intl.DateTimeFormat("ar-KW-u-nu-latn", {
-  timeZone: TZ, day: "numeric", month: "short",
-});
+const dateFmt = make({ day: "numeric", month: "long", year: "numeric" });
+const timeFmt = make({ hour: "numeric", minute: "2-digit" });
+const shortFmt = make({ day: "numeric", month: "short" });
 
-export const fmtDate = (iso: string) => dateFmt.format(new Date(iso));
-export const fmtTime = (iso: string) => timeFmt.format(new Date(iso));
-export const fmtShort = (iso: string) => shortFmt.format(new Date(iso));
-export const fmtDateTime = (iso: string) => `${fmtDate(iso)} · ${fmtTime(iso)}`;
+export const fmtDate = (iso: string, lang: L = "ar") => dateFmt[lang].format(new Date(iso));
+export const fmtTime = (iso: string, lang: L = "ar") => timeFmt[lang].format(new Date(iso));
+export const fmtShort = (iso: string, lang: L = "ar") => shortFmt[lang].format(new Date(iso));
+export const fmtDateTime = (iso: string, lang: L = "ar") => `${fmtDate(iso, lang)} · ${fmtTime(iso, lang)}`;
 
 /** WSL-2026-000123 */
 export function receiptNo(seq: number, createdAt: string) {
@@ -31,4 +31,4 @@ export function hoursSince(iso: string) {
 }
 
 /** "2026-12-20" (a due date) -> "20 ديسمبر 2026". */
-export const fmtDay = (ymd: string) => fmtDate(`${ymd}T12:00:00Z`);
+export const fmtDay = (ymd: string, lang: L = "ar") => fmtDate(`${ymd}T12:00:00Z`, lang);

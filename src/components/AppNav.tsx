@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "@/lib/i18n/client";
 
 const ICONS = {
   home: "M4 11 L12 4 L20 11 V20 H4 Z",
@@ -34,7 +35,7 @@ function isActive(path: string, href: string) {
 function Badge({ count }: { count: number }) {
   if (!count) return null;
   return (
-    <span className="absolute -top-1 -left-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold text-white">
+    <span className="absolute -end-2 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold text-white">
       {count > 9 ? "9+" : count}
     </span>
   );
@@ -42,6 +43,7 @@ function Badge({ count }: { count: number }) {
 
 /** Bottom bar with a centre "+" on phones, sidebar on desktop. */
 export function AppNav({ pending }: { pending: number }) {
+  const t = useT();
   const path = usePathname();
   const [a, b, c, d] = ITEMS;
 
@@ -59,7 +61,7 @@ export function AppNav({ pending }: { pending: number }) {
           <Icon d={it.icon} />
           {it.badge && <Badge count={pending} />}
         </span>
-        {it.label}
+        {t(it.label)}
       </Link>
     );
   };
@@ -67,7 +69,7 @@ export function AppNav({ pending }: { pending: number }) {
   return (
     <>
       <nav
-        aria-label="التنقل"
+        aria-label={t("التنقل")}
         className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
         <div className="mx-auto flex max-w-md items-end px-2">
@@ -76,7 +78,7 @@ export function AppNav({ pending }: { pending: number }) {
           <div className="flex flex-1 justify-center">
             <Link
               href="/app/new"
-              aria-label="معاملة جديدة"
+              aria-label={t("معاملة جديدة")}
               className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-brand-ink shadow-lg shadow-brand/30"
             >
               <Icon d={ICONS.plus} size={28} />
@@ -87,13 +89,13 @@ export function AppNav({ pending }: { pending: number }) {
         </div>
       </nav>
 
-      <aside aria-label="التنقل" className="hidden w-60 shrink-0 md:block">
+      <aside aria-label={t("التنقل")} className="hidden w-60 shrink-0 md:block">
         <div className="sticky top-6 flex flex-col gap-1">
           <Link
             href="/app/new"
             className="mb-3 flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand font-semibold text-brand-ink hover:opacity-90"
           >
-            <Icon d={ICONS.plus} size={20} /> معاملة جديدة
+            <Icon d={ICONS.plus} size={20} /> {t("معاملة جديدة")}
           </Link>
           {ITEMS.map((it) => {
             const on = isActive(path, it.href);
@@ -108,7 +110,7 @@ export function AppNav({ pending }: { pending: number }) {
                 <span className="relative">
                   <Icon d={it.icon} size={22} />
                 </span>
-                <span className="flex-1">{it.label}</span>
+                <span className="flex-1">{t(it.label)}</span>
                 {it.badge && pending > 0 && (
                   <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-white">
                     {pending}

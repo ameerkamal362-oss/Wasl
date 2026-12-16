@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Turn a guest into a normal account: add an email (confirmed by link), then a
@@ -9,6 +10,7 @@ import { createClient } from "@/lib/supabase/client";
  * receipts; nothing is copied or lost.
  */
 export function SaveGuest() {
+  const t = useT();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +41,8 @@ export function SaveGuest() {
   if (sent) {
     return (
       <div className="rounded-2xl bg-ok-bg p-4 text-sm leading-7 text-ok-ink" role="status">
-        أرسلنا رابط التأكيد إلى <b dir="ltr">{sent}</b>. افتحه من هذا الهاتف، ثم عيّن كلمة مرور ليصبح حسابك دائماً مع الاحتفاظ بإيصالاتك.
+        {t("أرسلنا رابط التأكيد إلى")} <b dir="ltr">{sent}</b>.{" "}
+        {t("افتحه من هذا الهاتف، ثم عيّن كلمة مرور ليصبح حسابك دائماً مع الاحتفاظ بإيصالاتك.")}
       </div>
     );
   }
@@ -52,10 +55,10 @@ export function SaveGuest() {
       }}
       className="flex flex-col gap-3 rounded-2xl border-2 border-brand p-4"
     >
-      <p className="font-bold">احفظ حسابك ببريد إلكتروني</p>
+      <p className="font-bold">{t("احفظ حسابك ببريد إلكتروني")}</p>
       <p className="text-sm leading-6 text-muted">
-        حساب الضيف محفوظ على هذا الهاتف فقط، وقد تفقد الوصول إلى إيصالاتك إذا مسحت بيانات المتصفح أو غيّرت هاتفك.
-        أضف بريدك الإلكتروني لتتمكن من الدخول من أي جهاز.
+        {t("حساب الضيف محفوظ على هذا الهاتف فقط، وقد تفقد الوصول إلى إيصالاتك إذا مسحت بيانات المتصفح أو غيّرت هاتفك.")}{" "}
+        {t("أضف بريدك الإلكتروني لتتمكن من الدخول من أي جهاز.")}
       </p>
       <input
         type="email"
@@ -65,16 +68,16 @@ export function SaveGuest() {
         placeholder="name@example.com"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        aria-label="البريد الإلكتروني"
+        aria-label={t("البريد الإلكتروني")}
         className="h-12 rounded-xl border border-line bg-card px-4 text-base focus:border-brand"
       />
       {error && (
         <p role="alert" className="rounded-xl bg-warn-bg px-3 py-2 text-sm text-warn-ink">
-          {error}
+          {t(error)}
         </p>
       )}
       <button type="submit" disabled={pending} className="h-12 rounded-2xl bg-brand font-bold text-brand-ink disabled:opacity-50">
-        {pending ? "يرجى الانتظار..." : "حفظ حسابي"}
+        {pending ? t("يرجى الانتظار...") : t("حفظ حسابي")}
       </button>
     </form>
   );
@@ -82,6 +85,7 @@ export function SaveGuest() {
 
 /** After the email is confirmed: set a password so the account can log in anywhere. */
 export function SetPassword() {
+  const t = useT();
   const [password, setPassword] = useState("");
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,7 +105,7 @@ export function SetPassword() {
   if (done) {
     return (
       <p className="rounded-2xl bg-ok-bg p-4 text-sm text-ok-ink" role="status">
-        تم حفظ حسابك. يمكنك الآن الدخول من أي جهاز ببريدك الإلكتروني وكلمة المرور.
+        {t("تم حفظ حسابك. يمكنك الآن الدخول من أي جهاز ببريدك الإلكتروني وكلمة المرور.")}
       </p>
     );
   }
@@ -113,24 +117,24 @@ export function SetPassword() {
       }}
       className="flex flex-col gap-3 rounded-2xl border-2 border-brand p-4"
     >
-      <p className="font-bold">تم تأكيد بريدك ✓ عيّن كلمة مرور</p>
+      <p className="font-bold">{t("تم تأكيد بريدك ✓ عيّن كلمة مرور")}</p>
       <input
         type="password"
         dir="ltr"
         autoComplete="new-password"
-        placeholder="8 أحرف أو أكثر"
+        placeholder={t("8 أحرف أو أكثر")}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-        aria-label="كلمة المرور"
+        aria-label={t("كلمة المرور")}
         className="h-12 rounded-xl border border-line bg-card px-4 text-base focus:border-brand"
       />
       {error && (
         <p role="alert" className="rounded-xl bg-warn-bg px-3 py-2 text-sm text-warn-ink">
-          {error}
+          {t(error)}
         </p>
       )}
       <button type="submit" disabled={pending} className="h-12 rounded-2xl bg-brand font-bold text-brand-ink disabled:opacity-50">
-        {pending ? "يرجى الانتظار..." : "حفظ كلمة المرور"}
+        {pending ? t("يرجى الانتظار...") : t("حفظ كلمة المرور")}
       </button>
     </form>
   );

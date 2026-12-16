@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useT } from "@/lib/i18n/client";
 
 const PAY = "M12 5v14 M5 12h14";
 const RECEIVE = "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 18h2v2h-2z";
@@ -18,6 +21,7 @@ function Action({
   tone: "brand" | "accent";
   guide: string;
 }) {
+  const t = useT();
   return (
     <Link
       href={href}
@@ -34,10 +38,10 @@ function Action({
         </svg>
       </span>
       <span className="flex flex-1 flex-col gap-0.5">
-        <b className="text-lg">{title}</b>
-        <span className="text-sm leading-6 text-muted">{sub}</span>
+        <b className="text-lg">{t(title)}</b>
+        <span className="text-sm leading-6 text-muted">{t(sub)}</span>
       </span>
-      <span className={`text-2xl ${tone === "brand" ? "text-brand" : "text-accent"}`} aria-hidden="true">
+      <span className={`text-2xl ltr:-scale-x-100 ${tone === "brand" ? "text-brand" : "text-accent"}`} aria-hidden="true">
         ‹
       </span>
     </Link>
@@ -71,11 +75,12 @@ export function QuickActions({ canCreate }: { canCreate: boolean }) {
 }
 
 export function HowItWorks() {
+  const t = useT();
   const steps = ["تنشئ المعاملة بالمبلغ", "تسلّم النقود وتؤكد برقمك السري", "يؤكد المستلم، فيصدر الإيصال"];
   return (
     <section aria-labelledby="how" className="flex flex-col gap-3 rounded-3xl bg-surface p-5">
       <h2 id="how" className="font-bold">
-        كيف يعمل وصل؟
+        {t("كيف يعمل وصل؟")}
       </h2>
       <ol className="flex flex-col gap-2.5">
         {steps.map((s, i) => (
@@ -83,7 +88,7 @@ export function HowItWorks() {
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink">
               {i + 1}
             </span>
-            {s}
+            {t(s)}
           </li>
         ))}
       </ol>

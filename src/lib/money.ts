@@ -79,8 +79,42 @@ function counted(n: number, one: string, two: string, few: string, many: string,
   return `${numberWords(n)} ${hundred}`;
 }
 
+// ------------------------------------------------------------ English words
+const EN_ONES = [
+  "", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+];
+const EN_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+
+function enBelow1000(n: number): string {
+  const h = Math.floor(n / 100);
+  const r = n % 100;
+  const parts: string[] = [];
+  if (h) parts.push(`${EN_ONES[h]} hundred`);
+  if (r) parts.push(r < 20 ? EN_ONES[r] : EN_TENS[Math.floor(r / 10)] + (r % 10 ? `-${EN_ONES[r % 10]}` : ""));
+  return parts.join(" ");
+}
+
+function enWords(n: number): string {
+  if (n === 0) return "zero";
+  const t = Math.floor(n / 1000);
+  const r = n % 1000;
+  return [t ? `${enBelow1000(t)} thousand` : "", r ? enBelow1000(r) : ""].filter(Boolean).join(" ");
+}
+
+function amountWordsEn(fils: number): string {
+  const kd = Math.floor(fils / 1000);
+  const f = fils % 1000;
+  const parts: string[] = [];
+  if (kd) parts.push(`${enWords(kd)} Kuwaiti ${kd === 1 ? "dinar" : "dinars"}`);
+  if (f) parts.push(`${enWords(f)} fils`);
+  const out = parts.join(" and ");
+  return out.charAt(0).toUpperCase() + out.slice(1);
+}
+
 /** 20000 -> "عشرون ديناراً", 250500 -> "مئتان وخمسون ديناراً وخمسمئة فلس". */
-export function amountWords(fils: number): string {
+export function amountWords(fils: number, lang: "ar" | "en" = "ar"): string {
+  if (lang === "en") return amountWordsEn(fils);
   const kd = Math.floor(fils / 1000);
   const f = fils % 1000;
   const parts: string[] = [];

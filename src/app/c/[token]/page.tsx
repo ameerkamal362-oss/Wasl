@@ -12,11 +12,12 @@ import { TrustLine } from "@/components/TrustLine";
 import { ClaimButton } from "./ClaimButton";
 import { DeclineClaim } from "./DeclineClaim";
 import { GuestStart } from "./GuestStart";
+import { LangToggle } from "@/components/LangToggle";
+import { getLang, getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "معاملة عبر وصل",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("معاملة عبر وصل"), robots: { index: false, follow: false } };
+}
 
 type Preview = {
   found: boolean;
@@ -42,24 +43,29 @@ type Details = {
   dealt_before: boolean;
 };
 
-function Shell({ children }: { children: React.ReactNode }) {
+async function Shell({ children }: { children: React.ReactNode }) {
+  const t = await getT();
   return (
     <div className="flex min-h-full flex-1 flex-col items-center gap-6 px-4 py-8">
-      <Link href="/" aria-label="وصل">
-        <Logo size={34} />
-      </Link>
+      <div className="flex w-full max-w-md items-center justify-between">
+        <Link href="/" aria-label={t("وصل")}>
+          <Logo size={34} />
+        </Link>
+        <LangToggle />
+      </div>
       <div className="flex w-full max-w-md flex-col gap-4">{children}</div>
-      <p className="max-w-md text-center text-xs text-muted">وصل سجلّ بين طرفين، وليس عقداً قانونياً.</p>
+      <p className="max-w-md text-center text-xs text-muted">{t("وصل سجلّ بين طرفين، وليس عقداً قانونياً.")}</p>
     </div>
   );
 }
 
-function Problem({ text }: { text: string }) {
+async function Problem({ text }: { text: string }) {
+  const t = await getT();
   return (
     <Shell>
-      <p className="rounded-3xl bg-warn-bg p-6 text-center text-warn-ink">{text}</p>
+      <p className="rounded-3xl bg-warn-bg p-6 text-center text-warn-ink">{t(text)}</p>
       <Link href="/app" className="text-center text-sm text-muted underline">
-        فتح وصل
+        {t("فتح وصل")}
       </Link>
     </Shell>
   );
@@ -67,6 +73,7 @@ function Problem({ text }: { text: string }) {
 
 export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
   const { token } = await params;
+  const [t, lang] = await Promise.all([getT(), getLang()]);
   if (!/^[0-9a-f]{32}$/.test(token)) return <Problem text="هذا الرمز غير صحيح." />;
 
   const supabase = await createClient();
@@ -80,24 +87,26 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
     if (!p.found) return <Problem text="هذا الرمز غير موجود." />;
     if (!p.usable) return <Problem text="انتهت صلاحية هذا الرمز أو أُلغي. اطلب رمزاً جديداً." />;
     const name = p.creator_first_name;
-    const line =
+    const line = t(
       p.kind === "loan"
         ? p.creator_pays
-          ? `${name} يريد إقراضك مبلغاً`
-          : `${name} يريد اقتراض مبلغ منك`
+          ? "{name} يريد إقراضك مبلغاً"
+          : "{name} يريد اقتراض مبلغ منك"
         : p.creator_pays
-          ? `${name} يريد تسليمك مبلغاً نقدياً`
-          : `${name} يريد استلام مبلغ نقدي منك`;
+          ? "{name} يريد تسليمك مبلغاً نقدياً"
+          : "{name} يريد استلام مبلغ نقدي منك",
+      { name: name ?? "" },
+    );
     return (
       <Shell>
         <div className="flex flex-col items-center gap-2 rounded-3xl bg-surface p-6 text-center">
           <p className="text-xl font-bold">{line}</p>
-          <p className="text-sm text-muted">تابع لعرض المبلغ والتأكيد. تظهر التفاصيل بعد الدخول فقط.</p>
+          <p className="text-sm text-muted">{t("تابع لعرض المبلغ والتأكيد. تظهر التفاصيل بعد الدخول فقط.")}</p>
         </div>
         <GuestStart next={next} />
         <div className="flex items-center gap-3 text-xs text-muted">
           <span className="h-px flex-1 bg-line" />
-          أو لديك حساب؟
+          {t("أو لديك حساب؟")}
           <span className="h-px flex-1 bg-line" />
         </div>
         {googleEnabled && <GoogleButton next={next} />}
@@ -105,13 +114,13 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
           href={`/login?next=${encodeURIComponent(next)}`}
           className="flex h-12 items-center justify-center rounded-2xl border-2 border-brand font-semibold text-brand"
         >
-          الدخول بالبريد الإلكتروني
+          {t("الدخول بالبريد الإلكتروني")}
         </Link>
         <Link
           href={`/signup?next=${encodeURIComponent(next)}`}
           className="flex h-12 items-center justify-center rounded-2xl border border-line font-semibold"
         >
-          إنشاء حساب بالبريد الإلكتروني
+          {t("إنشاء حساب بالبريد الإلكتروني")}
         </Link>
       </Shell>
     );
@@ -126,13 +135,13 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
     return (
       <Shell>
         <div className="flex flex-col items-center gap-2 rounded-3xl bg-surface p-6 text-center">
-          <p className="text-xl font-bold">تم الرفض</p>
+          <p className="text-xl font-bold">{t("تم الرفض")}</p>
           <p className="text-muted">
-            وصل رفضك إلى {firstName(d.creator.full_name)}، ولم تُسجَّل أي معاملة.
+            {t("وصل رفضك إلى {name}، ولم تُسجَّل أي معاملة.", { name: firstName(d.creator.full_name) })}
           </p>
         </div>
         <Link href="/app" className="flex h-12 items-center justify-center rounded-2xl border border-line font-semibold">
-          فتح وصل
+          {t("فتح وصل")}
         </Link>
       </Shell>
     );
@@ -145,14 +154,16 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
   const name = firstName(d.creator.full_name);
   const stats = await getTrustStats(d.creator.id);
   const iReceive = d.creator_pays;
-  const headline =
+  const headline = t(
     d.kind === "loan"
       ? iReceive
-        ? `${name} يُقرضك`
-        : `أنت تُقرض ${name}`
+        ? "{name} يُقرضك"
+        : "أنت تُقرض {name}"
       : iReceive
-        ? `${name} يسلّمك مبلغاً نقدياً`
-        : `أنت تدفع لـ${name} مبلغاً نقدياً`;
+        ? "{name} يسلّمك مبلغاً نقدياً"
+        : "أنت تدفع لـ{name} مبلغاً نقدياً",
+    { name },
+  );
 
   return (
     <Shell>
@@ -160,12 +171,12 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
         <Avatar id={d.creator.id} name={d.creator.full_name} size={56} />
         <p className="mt-2 text-muted">{headline}</p>
         <p className="text-5xl leading-tight font-bold" dir="ltr">
-          {formatKD(d.amount_fils)} <small className="text-xl">د.ك</small>
+          {formatKD(d.amount_fils)} <small className="text-xl">{t("د.ك")}</small>
         </p>
-        <p className="font-semibold text-brand">{amountWords(d.amount_fils)}</p>
+        <p className="font-semibold text-brand">{amountWords(d.amount_fils, lang)}</p>
         <p className="text-sm text-muted">
-          {d.kind === "loan" ? "سلفة" : "دفعة نقدية"} · {d.reason}
-          {d.due_date ? ` · السداد ${fmtDay(d.due_date)}` : ""}
+          {t(d.kind === "loan" ? "سلفة" : "دفعة نقدية")} · {d.reason}
+          {d.due_date ? ` · ${t("السداد {date}", { date: fmtDay(d.due_date, lang) })}` : ""}
         </p>
       </div>
 
@@ -176,24 +187,27 @@ export default async function ClaimPage({ params }: PageProps<"/c/[token]">) {
             {d.creator.email}
           </span>
         </span>
-        <span className="text-xs text-muted">عضو منذ {fmtDate(d.creator.member_since)}</span>
+        <span className="text-xs text-muted">{t("عضو منذ {date}", { date: fmtDate(d.creator.member_since, lang) })}</span>
       </div>
 
       <TrustLine stats={stats} name={name} />
 
       {!d.dealt_before && (
         <p className="rounded-2xl bg-warn-bg p-3 text-sm text-warn-ink">
-          هذه أول معاملة بينكما. تأكّد أن الاسم والبريد الإلكتروني للشخص الذي أمامك.
+          {t("هذه أول معاملة بينكما. تأكّد أن الاسم والبريد الإلكتروني للشخص الذي أمامك.")}
         </p>
       )}
 
       <p className="rounded-2xl bg-surface p-3 text-sm leading-7">
-        {iReceive
-          ? `بعد المتابعة، يؤكد ${name} التسليم عند إعطائك المبلغ، ثم تعدّه وتختار «استلمت» أو «رفض».`
-          : `بعد المتابعة، تؤكد أنت التسليم عند إعطائه المبلغ، ثم يؤكد ${name} الاستلام.`}
+        {t(
+          iReceive
+            ? "بعد المتابعة، يؤكد {name} التسليم عند إعطائك المبلغ، ثم تعدّه وتختار «استلمت» أو «رفض»."
+            : "بعد المتابعة، تؤكد أنت التسليم عند إعطائه المبلغ، ثم يؤكد {name} الاستلام.",
+          { name },
+        )}
       </p>
 
-      <ClaimButton token={token} label={iReceive ? "متابعة: أنا المستلم" : "متابعة: أنا الدافع"} />
+      <ClaimButton token={token} label={t(iReceive ? "متابعة: أنا المستلم" : "متابعة: أنا الدافع")} />
       <DeclineClaim token={token} otherName={name} />
     </Shell>
   );

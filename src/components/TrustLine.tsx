@@ -1,10 +1,25 @@
+"use client";
+
 import type { TrustStats } from "@/lib/tx";
+import { useT } from "@/lib/i18n/client";
 
 /** A person's track record in one line: confirmed receipts and objections. */
 export function TrustLine({ stats, name }: { stats: TrustStats | null; name: string }) {
+  const t = useT();
   if (!stats) return null;
   const { confirmed, objections } = stats;
-  const receipts = confirmed === 0 ? "لا توجد إيصالات مؤكدة بعد" : `${confirmed} ${confirmed === 1 ? "إيصال مؤكد" : "إيصالات مؤكدة"}`;
+  const receipts =
+    confirmed === 0
+      ? t("لا توجد إيصالات مؤكدة بعد")
+      : confirmed === 1
+        ? t("إيصال مؤكد واحد")
+        : t("{n} إيصالات مؤكدة", { n: confirmed });
+  const objText =
+    objections === 0
+      ? t("لا اعتراضات")
+      : objections === 1
+        ? t("اعتراض واحد بعد التأكيد")
+        : t("{n} اعتراضات بعد التأكيد", { n: objections });
   const warn = objections >= 2;
   return (
     <p
@@ -12,11 +27,8 @@ export function TrustLine({ stats, name }: { stats: TrustStats | null; name: str
         warn ? "bg-warn-bg text-warn-ink" : "bg-brand/5 text-muted"
       }`}
     >
-      سجل {name} في وصل: {receipts} ·{" "}
-      {objections === 0
-        ? "لا اعتراضات"
-        : `${objections} ${objections === 1 ? "اعتراض" : "اعتراضات"} بعد التأكيد`}
-      {warn && <span className="block text-xs">ننصح بعدّ المبلغ أمام الطرفين قبل المتابعة.</span>}
+      {t("سجل {name} في وصل:", { name })} {receipts} · {objText}
+      {warn && <span className="block text-xs">{t("ننصح بعدّ المبلغ أمام الطرفين قبل المتابعة.")}</span>}
     </p>
   );
 }

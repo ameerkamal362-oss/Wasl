@@ -1,4 +1,7 @@
+"use client";
+
 import type { Tx } from "@/lib/tx";
+import { useT } from "@/lib/i18n/client";
 
 const STYLES = {
   waiting_payer: ["بانتظار التسليم", "bg-surface text-muted"],
@@ -15,10 +18,11 @@ export function statusKey(tx: Pick<Tx, "status" | "payer_confirmed_at">) {
 }
 
 export function StatusBadge({ tx }: { tx: Pick<Tx, "status" | "payer_confirmed_at"> }) {
+  const t = useT();
   const [label, cls] = STYLES[statusKey(tx)];
   return (
     <span className={`inline-flex h-7 items-center rounded-full px-2.5 text-xs font-semibold ${cls}`}>
-      {label}
+      {t(label)}
     </span>
   );
 }

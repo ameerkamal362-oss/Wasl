@@ -4,8 +4,11 @@ import { requireUser } from "@/lib/auth";
 import { listMyTx, myTurn } from "@/lib/tx";
 import { TxRow } from "@/components/TxRow";
 import { LiveRefresh } from "@/components/LiveRefresh";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "الطلبات" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("الطلبات") };
+}
 
 const TABS = [
   { key: "todo", label: "بانتظار إجرائك" },
@@ -14,6 +17,7 @@ const TABS = [
 ] as const;
 
 export default async function RequestsPage({ searchParams }: PageProps<"/app/requests">) {
+  const t = await getT();
   const sp = await searchParams;
   const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "all";
   const user = await requireUser();
@@ -29,22 +33,22 @@ export default async function RequestsPage({ searchParams }: PageProps<"/app/req
   return (
     <div className="flex flex-col gap-4">
       <LiveRefresh />
-      <h1 className="text-2xl font-bold">الطلبات والإيصالات</h1>
-      <nav aria-label="تصفية" className="flex gap-2">
-        {TABS.map((t) => (
+      <h1 className="text-2xl font-bold">{t("الطلبات والإيصالات")}</h1>
+      <nav aria-label={t("تصفية")} className="flex gap-2">
+        {TABS.map((tb) => (
           <Link
-            key={t.key}
-            href={`/app/requests?tab=${t.key}`}
-            aria-current={tab === t.key ? "page" : undefined}
-            className={`flex h-10 items-center gap-1.5 rounded-full px-4 text-sm ${tab === t.key ? "bg-brand font-semibold text-brand-ink" : "bg-surface text-muted"}`}
+            key={tb.key}
+            href={`/app/requests?tab=${tb.key}`}
+            aria-current={tab === tb.key ? "page" : undefined}
+            className={`flex h-10 items-center gap-1.5 rounded-full px-4 text-sm ${tab === tb.key ? "bg-brand font-semibold text-brand-ink" : "bg-surface text-muted"}`}
           >
-            {t.label}
-            <span className="opacity-75">{lists[t.key].length}</span>
+            {t(tb.label)}
+            <span className="opacity-75">{lists[tb.key].length}</span>
           </Link>
         ))}
       </nav>
       {shown.length === 0 ? (
-        <p className="rounded-2xl bg-surface p-6 text-center text-sm text-muted">لا توجد عناصر هنا.</p>
+        <p className="rounded-2xl bg-surface p-6 text-center text-sm text-muted">{t("لا توجد عناصر هنا.")}</p>
       ) : (
         <div className="flex flex-col">
           {shown.map((t) => (

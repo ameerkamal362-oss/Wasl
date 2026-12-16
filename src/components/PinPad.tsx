@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
+
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"] as const;
 
 /** Numeric keypad with dots. Physical keyboard digits and Backspace work too. */
@@ -16,6 +18,7 @@ export function PinPad({
   disabled?: boolean;
   label: string;
 }) {
+  const t = useT();
   function press(k: string) {
     if (disabled) return;
     if (k === "del") onChange(value.slice(0, -1));
@@ -26,7 +29,7 @@ export function PinPad({
     <div className="flex flex-col items-center gap-6">
       <div
         role="status"
-        aria-label={`${label}: تم إدخال ${value.length} من ${length}`}
+        aria-label={t("{label}: تم إدخال {n} من {total}", { label: t(label), n: value.length, total: length })}
         className="flex gap-3"
         dir="ltr"
       >
@@ -38,7 +41,7 @@ export function PinPad({
         ))}
       </div>
       <input
-        aria-label={label}
+        aria-label={t(label)}
         inputMode="numeric"
         autoComplete="off"
         maxLength={length}
@@ -58,7 +61,7 @@ export function PinPad({
               type="button"
               disabled={disabled}
               onClick={() => press(k)}
-              aria-label={k === "del" ? "مسح" : k}
+              aria-label={k === "del" ? t("مسح") : k}
               className="h-15 rounded-2xl bg-surface text-2xl font-medium text-ink hover:bg-line active:scale-95 disabled:opacity-50"
             >
               {k === "del" ? "⌫" : k}

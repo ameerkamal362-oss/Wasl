@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { getT } from "@/lib/i18n/server";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "تأكيد البريد الإلكتروني" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("تأكيد البريد الإلكتروني") };
+}
 
 export default async function CheckEmailPage({ searchParams }: PageProps<"/check-email">) {
   const { email } = await searchParams;
+  const t = await getT();
   const address = typeof email === "string" ? email : "";
   return (
     <div className="flex flex-col items-center gap-4 rounded-3xl bg-surface p-8 text-center">
@@ -14,21 +18,21 @@ export default async function CheckEmailPage({ searchParams }: PageProps<"/check
           <path d="M4 7l8 6 8-6" fill="none" stroke="var(--brand)" strokeWidth="2" strokeLinejoin="round" />
         </svg>
       </span>
-      <h1 className="text-2xl font-bold">تحقّق من بريدك الإلكتروني</h1>
+      <h1 className="text-2xl font-bold">{t("تحقّق من بريدك الإلكتروني")}</h1>
       <p className="leading-7 text-muted">
-        أرسلنا رابط التأكيد إلى{" "}
+        {t("أرسلنا رابط التأكيد إلى")}{" "}
         {address ? (
           <b dir="ltr" className="text-ink">
             {address}
           </b>
         ) : (
-          "بريدك الإلكتروني"
+          t("بريدك الإلكتروني")
         )}
-        . اضغط على الرابط، ثم اختر رقمك السري.
+        {t(". اضغط على الرابط، ثم اختر رقمك السري.")}
       </p>
-      <p className="text-sm text-muted">لم تصلك الرسالة؟ تحقّق من مجلد الرسائل غير المرغوب فيها، أو انتظر دقيقة.</p>
+      <p className="text-sm text-muted">{t("لم تصلك الرسالة؟ تحقّق من مجلد الرسائل غير المرغوب فيها، أو انتظر دقيقة.")}</p>
       <Link href="/login" className="text-sm font-semibold text-brand">
-        العودة لتسجيل الدخول
+        {t("العودة لتسجيل الدخول")}
       </Link>
     </div>
   );

@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { EmailOrGuest } from "@/components/GuestBadge";
 import { QrScanner } from "@/components/QrScanner";
 import { amountWords, parseKD } from "@/lib/money";
+import { useLang, useT } from "@/lib/i18n/client";
 import { createTx, lookupByCode, lookupPerson, type PersonResult } from "./actions";
 
 type Kind = "cash" | "loan";
@@ -26,9 +27,10 @@ function Segmented<T extends string>({
   options: { v: T; l: string }[];
   label: string;
 }) {
+  const t = useT();
   return (
     <fieldset className="grid grid-cols-2 rounded-2xl bg-surface p-1">
-      <legend className="sr-only">{label}</legend>
+      <legend className="sr-only">{t(label)}</legend>
       {options.map((o) => (
         <label
           key={o.v}
@@ -42,7 +44,7 @@ function Segmented<T extends string>({
             onChange={() => onChange(o.v)}
             className="sr-only"
           />
-          {o.l}
+          {t(o.l)}
         </label>
       ))}
     </fieldset>
@@ -72,17 +74,20 @@ export function NewTxForm({
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   const [state, action, submitting] = useActionState(createTx, undefined);
+  const t = useT();
+  const lang = useLang();
 
   const fils = parseKD(amount);
-  const summary =
+  const summary = t(
     kind === "cash"
       ? direction === "pay"
         ? "أنت تدفع مبلغاً نقدياً"
         : "أنت تستلم مبلغاً نقدياً"
       : direction === "pay"
         ? "أنت تُقرض"
-        : "أنت تقترض";
-  const other = person?.full_name.split(" ")[0] ?? "الطرف الآخر";
+        : "أنت تقترض",
+  );
+  const other = person?.full_name.split(" ")[0] ?? t("الطرف الآخر");
 
   const onCode = useCallback((code: string) => {
     setScanning(false);
@@ -133,7 +138,7 @@ export function NewTxForm({
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="amount" className="text-sm text-muted">
-          المبلغ (د.ك)
+          {t("المبلغ (د.ك)")}
         </label>
         <input
           id="amount"
@@ -148,19 +153,19 @@ export function NewTxForm({
           className={`${input} h-16 text-center text-3xl font-bold`}
         />
         <p className="min-h-5 text-center text-sm font-semibold text-brand" aria-live="polite">
-          {fils ? amountWords(fils) : amount ? "المبلغ غير صحيح" : ""}
+          {fils ? amountWords(fils, lang) : amount ? t("المبلغ غير صحيح") : ""}
         </p>
       </div>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="reason" className="text-sm text-muted">
-          السبب
+          {t("السبب")}
         </label>
         <input
           id="reason"
           name="reason"
           maxLength={120}
-          placeholder={kind === "cash" ? "مثال: حصتي من الرحلة" : "مثال: سلفة لشراء هاتف"}
+          placeholder={t(kind === "cash" ? "مثال: حصتي من الرحلة" : "مثال: سلفة لشراء هاتف")}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           className={input}
@@ -171,13 +176,13 @@ export function NewTxForm({
       {kind === "loan" && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor="due" className="text-sm text-muted">
-            موعد السداد (اختياري)
+            {t("موعد السداد (اختياري)")}
           </label>
           <input id="due" name="due_date" type="date" className={input} />
         </div>
       )}
 
-      <section aria-label="الطرف الآخر" className="flex flex-col gap-3">
+      <section aria-label={t("الطرف الآخر")} className="flex flex-col gap-3">
         {fils && reason.trim().length >= 2 ? (
           <div className="wasl-fade flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3" aria-live="polite">
             <span className="flex min-w-0 flex-col">
@@ -185,12 +190,12 @@ export function NewTxForm({
               <span className="truncate text-sm">{reason.trim()}</span>
             </span>
             <b className="shrink-0 text-xl" dir="ltr">
-              {(fils / 1000).toFixed(3)} <small className="text-xs">د.ك</small>
+              {(fils / 1000).toFixed(3)} <small className="text-xs">{t("د.ك")}</small>
             </b>
           </div>
         ) : (
           <p className="text-center text-sm text-muted" aria-live="polite">
-            {!fils ? "أدخل المبلغ" : "أدخل السبب"} لعرض رمز QR
+            {t(!fils ? "أدخل المبلغ لعرض رمز QR" : "أدخل السبب لعرض رمز QR")}
           </p>
         )}
         <button
@@ -203,17 +208,17 @@ export function NewTxForm({
           <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
           </svg>
-          {submitting ? "يرجى الانتظار..." : "اعرض رمز QR للطرف الآخر"}
+          {t(submitting ? "يرجى الانتظار..." : "اعرض رمز QR للطرف الآخر")}
         </button>
         <p className="text-center text-xs text-muted">
-          يمسحه الطرف الآخر بكاميرا هاتفه فتظهر له المعاملة جاهزة. الرمز صالح لمرة واحدة ولمدة 3 دقائق.
+          {t("يمسحه الطرف الآخر بكاميرا هاتفه فتظهر له المعاملة جاهزة. الرمز صالح لمرة واحدة ولمدة 3 دقائق.")}
         </p>
         <details className="rounded-2xl border border-line p-3" open={Boolean(initialPerson) || undefined}>
-          <summary className="cursor-pointer text-sm font-semibold">أو اختر الشخص بنفسك</summary>
+          <summary className="cursor-pointer text-sm font-semibold">{t("أو اختر الشخص بنفسك")}</summary>
           <div className="mt-3 flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
         <p className="text-sm text-muted">
-          {direction === "pay" ? "إلى من؟" : "من؟"}
+          {t(direction === "pay" ? "إلى من؟" : "من؟")}
         </p>
         {person ? (
           <div className="flex flex-col gap-2 rounded-2xl border-2 border-brand bg-surface p-3">
@@ -228,12 +233,12 @@ export function NewTxForm({
                 onClick={() => setPerson(null)}
                 className="h-10 rounded-xl px-3 text-sm text-muted hover:bg-card"
               >
-                تغيير
+                {t("تغيير")}
               </button>
             </div>
             {!person.dealt_before && (
               <p className="rounded-xl bg-warn-bg px-3 py-2 text-sm text-warn-ink">
-                هذه أول معاملة بينكما. تحقّق من البريد الإلكتروني للتأكد أنه {other} قبل تسليم أي مبلغ.
+                {t("هذه أول معاملة بينكما. تحقّق من البريد الإلكتروني للتأكد أنه {name} قبل تسليم أي مبلغ.", { name: other })}
               </p>
             )}
             <input type="hidden" name="counterparty" value={person.id} />
@@ -241,7 +246,7 @@ export function NewTxForm({
         ) : (
           <div className="flex flex-col gap-3">
             {recent.length > 0 && (
-              <div className="flex gap-3 overflow-x-auto pb-1" role="list" aria-label="أشخاص تعاملت معهم سابقاً">
+              <div className="flex gap-3 overflow-x-auto pb-1" role="list" aria-label={t("أشخاص تعاملت معهم سابقاً")}>
                 {recent.map((r) => (
                   <button
                     key={r.id}
@@ -268,13 +273,13 @@ export function NewTxForm({
                 <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12h8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 </svg>
-                امسح رمزاً
+                {t("امسح رمزاً")}
               </button>
               <Link
                 href="/app/me"
                 className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold"
               >
-                اعرض رمزي
+                {t("اعرض رمزي")}
               </Link>
             </div>
             {showEmail ? (
@@ -302,12 +307,12 @@ export function NewTxForm({
                   disabled={looking || !email}
                   className="h-12 shrink-0 rounded-xl bg-ink px-5 font-semibold text-bg disabled:opacity-50"
                 >
-                  {looking ? "..." : "بحث"}
+                  {looking ? "..." : t("بحث")}
                 </button>
               </div>
             ) : (
               <button type="button" onClick={() => setShowEmail(true)} className="h-9 text-sm text-muted underline">
-                أو ابحث بالبريد الإلكتروني
+                {t("أو ابحث بالبريد الإلكتروني")}
               </button>
             )}
             {scanning && <QrScanner onCode={onCode} onClose={() => setScanning(false)} />}
@@ -315,7 +320,7 @@ export function NewTxForm({
         )}
         {lookupError && (
           <p role="alert" className="text-sm text-warn-ink">
-            {lookupError}
+            {t(lookupError)}
           </p>
         )}
       </div>
@@ -328,7 +333,7 @@ export function NewTxForm({
                 disabled={submitting || !fils || reason.trim().length < 2}
                 className="h-13 rounded-2xl border-2 border-brand font-bold text-brand disabled:opacity-50"
               >
-                {submitting ? "يرجى الانتظار..." : `اطلب التأكيد من ${other}`}
+                {submitting ? t("يرجى الانتظار...") : t("اطلب التأكيد من {name}", { name: other })}
               </button>
             )}
           </div>
@@ -336,16 +341,19 @@ export function NewTxForm({
       </section>
 
       <p className="rounded-2xl bg-surface p-4 text-sm leading-7">
-        {kind === "cash"
-          ? direction === "pay"
-            ? `يتم التسليم والطرفان معاً: تضغط أنت «سلّمت»، ثم يضغط ${other} «استلمت» بعد استلام المبلغ. لا تغادر قبل أن تظهر لديك رسالة «أكّد ${other} الاستلام».`
-            : `يتم التسليم والطرفان معاً: يضغط ${other} «سلّمت» أولاً، ثم تضغط أنت «استلمت» بعد استلام المبلغ وعدّه.`
-          : "تُؤكَّد السلفة بالطريقة نفسها: يضغط المُقرض «سلّمت» ويضغط المقترض «استلمت». وتُؤكَّد كل دفعة سداد لاحقاً من الطرفين."}
+        {t(
+          kind === "cash"
+            ? direction === "pay"
+              ? "يتم التسليم والطرفان معاً: تضغط أنت «سلّمت»، ثم يضغط {name} «استلمت» بعد استلام المبلغ. لا تغادر قبل أن تظهر لديك رسالة «أكّد {name} الاستلام»."
+              : "يتم التسليم والطرفان معاً: يضغط {name} «سلّمت» أولاً، ثم تضغط أنت «استلمت» بعد استلام المبلغ وعدّه."
+            : "تُؤكَّد السلفة بالطريقة نفسها: يضغط المُقرض «سلّمت» ويضغط المقترض «استلمت». وتُؤكَّد كل دفعة سداد لاحقاً من الطرفين.",
+          { name: other },
+        )}
       </p>
 
       {state?.error && (
         <p role="alert" className="rounded-xl bg-warn-bg px-4 py-3 text-center text-sm text-warn-ink">
-          {state.error}
+          {t(state.error)}
         </p>
       )}
 

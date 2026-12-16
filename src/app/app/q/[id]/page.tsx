@@ -12,8 +12,11 @@ import { DECLINE_LABEL, isDeclineReason } from "@/lib/claim";
 import { firstName, fmtTime } from "@/lib/format";
 import { ClaimLive } from "./ClaimLive";
 import { cancelClaim, renewClaim } from "./actions";
+import { getLang, getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "رمز المعاملة" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("رمز المعاملة") };
+}
 
 type Claim = {
   id: string;
@@ -39,6 +42,7 @@ export default async function ClaimQrPage({ params }: PageProps<"/app/q/[id]">) 
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   await requireUser();
+  const [t, lang] = await Promise.all([getT(), getLang()]);
   const supabase = await createClient();
   const { data } = await supabase
     .from("claim_requests")
@@ -67,36 +71,37 @@ export default async function ClaimQrPage({ params }: PageProps<"/app/q/[id]">) 
       })
     : null;
 
-  const what =
+  const what = t(
     claim.kind === "loan"
       ? claim.creator_pays
         ? "أنت تُقرض"
         : "أنت تقترض"
       : claim.creator_pays
         ? "أنت تدفع مبلغاً نقدياً"
-        : "أنت تستلم مبلغاً نقدياً";
+        : "أنت تستلم مبلغاً نقدياً",
+  );
 
   return (
     <div className="mx-auto flex max-w-sm flex-col items-center gap-4 text-center">
       <ClaimLive id={claim.id} expiresAt={claim.expires_at} live={live} />
       <p className="text-muted">{what}</p>
       <p className="text-4xl font-bold" dir="ltr">
-        {formatKD(claim.amount_fils)} <small className="text-lg">د.ك</small>
+        {formatKD(claim.amount_fils)} <small className="text-lg">{t("د.ك")}</small>
       </p>
-      <p className="font-semibold text-brand">{amountWords(claim.amount_fils)}</p>
+      <p className="font-semibold text-brand">{amountWords(claim.amount_fils, lang)}</p>
       <p className="text-sm text-muted">{claim.reason}</p>
 
       {live && viewer && (
         <div className="wasl-fade flex w-full items-center gap-3 rounded-2xl border-2 border-brand bg-card p-3 text-start" role="status">
           <Avatar id={viewer.id} name={viewer.full_name} size={44} />
           <span className="flex min-w-0 flex-1 flex-col">
-            <b>فتح {firstName(viewer.full_name)} الرمز ويراجع التفاصيل</b>
+            <b>{t("فتح {name} الرمز ويراجع التفاصيل", { name: firstName(viewer.full_name) })}</b>
             <EmailOrGuest email={viewer.email} className="text-xs" />
           </span>
         </div>
       )}
       {live && viewer && (
-        <p className="text-xs text-muted">تأكّد أنه الشخص نفسه الذي أمامك.</p>
+        <p className="text-xs text-muted">{t("تأكّد أنه الشخص نفسه الذي أمامك.")}</p>
       )}
 
       {declined ? (
@@ -104,59 +109,58 @@ export default async function ClaimQrPage({ params }: PageProps<"/app/q/[id]">) 
           <div className="wasl-fade flex flex-col items-center gap-2 rounded-3xl border-2 border-warn-ink/40 bg-warn-bg p-5 text-warn-ink" role="alert">
             {viewer && <Avatar id={viewer.id} name={viewer.full_name} size={48} />}
             <p className="text-lg font-bold">
-              {viewer ? firstName(viewer.full_name) : "الطرف الآخر"} رفض الرمز
+              {t("{name} رفض الرمز", { name: viewer ? firstName(viewer.full_name) : t("الطرف الآخر") })}
             </p>
             <p>
-              السبب: «
-              {watch.decline_reason && isDeclineReason(watch.decline_reason)
+              {t("السبب:")} «
+              {t(watch.decline_reason && isDeclineReason(watch.decline_reason)
                 ? DECLINE_LABEL[watch.decline_reason]
-                : "لم يُذكر"}
-              »{watch.declined_at ? ` · ${fmtTime(watch.declined_at)}` : ""}
+                : "لم يُذكر")}
+              »{watch.declined_at ? ` · ${fmtTime(watch.declined_at, lang)}` : ""}
             </p>
-            <p className="text-sm opacity-80">لم تُسجَّل أي معاملة.</p>
+            <p className="text-sm opacity-80">{t("لم تُسجَّل أي معاملة.")}</p>
           </div>
           <form action={renewClaim.bind(null, claim.id)}>
             <button type="submit" className="h-13 w-full rounded-2xl bg-brand font-semibold text-brand-ink hover:opacity-90">
-              إنشاء رمز جديد بالمبلغ نفسه
+              {t("إنشاء رمز جديد بالمبلغ نفسه")}
             </button>
           </form>
           <Link href="/app/new" className="flex h-12 items-center justify-center rounded-2xl border border-line font-semibold">
-            تعديل المبلغ أو السبب
+            {t("تعديل المبلغ أو السبب")}
           </Link>
         </div>
       ) : live && svg ? (
         <>
           <div
             role="img"
-            aria-label="رمز QR للمعاملة"
+            aria-label={t("رمز QR للمعاملة")}
             className="w-72 max-w-full rounded-3xl border-2 border-brand bg-white p-4 [&>svg]:h-auto [&>svg]:w-full"
             dangerouslySetInnerHTML={{ __html: svg }}
           />
           <p className="rounded-2xl bg-surface p-4 text-sm leading-7">
-            اطلب من الطرف الآخر مسحه <b>بكاميرا هاتفه</b>. عند فتحه سيظهر اسمه هنا، وإذا رفضه
-            سيظهر السبب.
+            {t("اطلب من الطرف الآخر مسحه بكاميرا هاتفه. عند فتحه سيظهر اسمه هنا، وإذا رفضه سيظهر السبب.")}
           </p>
           <form action={cancelClaim.bind(null, claim.id)}>
             <button type="submit" className="h-11 text-sm text-muted underline">
-              إلغاء الرمز
+              {t("إلغاء الرمز")}
             </button>
           </form>
         </>
       ) : (
         <div className="flex w-full flex-col gap-3">
           <p className="rounded-2xl bg-warn-bg p-4 text-sm text-warn-ink">
-            {expired ? "انتهت صلاحية الرمز (3 دقائق)." : "تم إلغاء الرمز."} لم يعد صالحاً للاستخدام.
+            {t(expired ? "انتهت صلاحية الرمز (3 دقائق)." : "تم إلغاء الرمز.")} {t("لم يعد صالحاً للاستخدام.")}
           </p>
           <form action={renewClaim.bind(null, claim.id)}>
             <button
               type="submit"
               className="h-13 w-full rounded-2xl bg-brand font-semibold text-brand-ink hover:opacity-90"
             >
-              إنشاء رمز جديد بالمبلغ نفسه
+              {t("إنشاء رمز جديد بالمبلغ نفسه")}
             </button>
           </form>
           <Link href="/app" className="h-11 text-sm text-muted">
-            العودة إلى الرئيسية
+            {t("العودة إلى الرئيسية")}
           </Link>
         </div>
       )}

@@ -3,10 +3,14 @@ import { redirect } from "next/navigation";
 import { getPinStatus } from "@/lib/auth";
 import { safeNext } from "@/lib/safe-next";
 import { PinSetup } from "./PinSetup";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "الرقم السري" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getT())("الرقم السري") };
+}
 
 export default async function PinPage({ searchParams }: PageProps<"/app/pin">) {
+  const t = await getT();
   const { next: nextParam } = await searchParams;
   const next = safeNext(typeof nextParam === "string" ? nextParam : null);
   const pin = await getPinStatus();
@@ -21,14 +25,14 @@ export default async function PinPage({ searchParams }: PageProps<"/app/pin">) {
         </svg>
       </span>
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold">اختر رقمك السري</h1>
+        <h1 className="text-2xl font-bold">{t("اختر رقمك السري")}</h1>
         <p className="leading-7 text-muted">
-          ستستخدمه لتأكيد كل إيصال. يختلف عن كلمة المرور، ولا يعرفه أحد غيرك.
+          {t("ستستخدمه لتأكيد كل إيصال. يختلف عن كلمة المرور، ولا يعرفه أحد غيرك.")}
         </p>
       </div>
       <PinSetup next={next} />
       <p className="w-full rounded-xl bg-warn-bg px-4 py-2 text-xs text-warn-ink">
-        لن يطلب منك وصل رقمك السري أبداً، لا برسالة ولا باتصال.
+        {t("لن يطلب منك وصل رقمك السري أبداً، لا برسالة ولا باتصال.")}
       </p>
     </section>
   );

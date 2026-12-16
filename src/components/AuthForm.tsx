@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import type { FormState } from "@/app/(auth)/actions";
 import { LogoMark } from "@/components/Logo";
+import { useT } from "@/lib/i18n/client";
 import { GoogleButton, googleEnabled } from "@/components/GoogleButton";
 
 type Mode = "signup" | "login";
@@ -20,6 +21,7 @@ export function AuthForm({
   action: (prev: FormState, form: FormData) => Promise<FormState>;
   next?: string;
 }) {
+  const t = useT();
   const [state, formAction, pending] = useActionState(action, {});
   const isSignup = mode === "signup";
 
@@ -27,13 +29,13 @@ export function AuthForm({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-center gap-2 text-center">
         <LogoMark size={52} />
-        <h1 className="text-2xl font-bold">{isSignup ? "أنشئ حسابك المجاني" : "مرحباً بعودتك"}</h1>
+        <h1 className="text-2xl font-bold">{isSignup ? t("أنشئ حسابك المجاني") : t("مرحباً بعودتك")}</h1>
         <p className="text-sm text-muted">
-          {isSignup ? "يستغرق دقيقة واحدة، ثم تختار رقمك السري." : "سجّل الدخول لمتابعة إيصالاتك."}
+          {isSignup ? t("يستغرق دقيقة واحدة، ثم تختار رقمك السري.") : t("سجّل الدخول لمتابعة إيصالاتك.")}
         </p>
       </div>
 
-      <nav aria-label="نوع الدخول" className="grid grid-cols-2 rounded-2xl bg-surface p-1">
+      <nav aria-label={t("نوع الدخول")} className="grid grid-cols-2 rounded-2xl bg-surface p-1">
         <Link
           href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"}
           aria-current={isSignup ? "page" : undefined}
@@ -41,7 +43,7 @@ export function AuthForm({
             isSignup ? "bg-card font-semibold shadow-sm" : "text-muted"
           }`}
         >
-          حساب جديد
+          {t("حساب جديد")}
         </Link>
         <Link
           href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}
@@ -50,7 +52,7 @@ export function AuthForm({
             !isSignup ? "bg-card font-semibold shadow-sm" : "text-muted"
           }`}
         >
-          تسجيل الدخول
+          {t("تسجيل الدخول")}
         </Link>
       </nav>
 
@@ -59,7 +61,7 @@ export function AuthForm({
           <GoogleButton next={next} />
           <div className="flex items-center gap-3 text-xs text-muted" aria-hidden="true">
             <span className="h-px flex-1 bg-line" />
-            أو بالبريد الإلكتروني
+            {t("أو بالبريد الإلكتروني")}
             <span className="h-px flex-1 bg-line" />
           </div>
         </>
@@ -69,7 +71,7 @@ export function AuthForm({
         {next && <input type="hidden" name="next" value={next} />}
         {isSignup && (
           <label className="flex flex-col gap-1.5 text-sm text-muted">
-            الاسم
+            {t("الاسم")}
             <input
               name="full_name"
               autoComplete="name"
@@ -78,12 +80,12 @@ export function AuthForm({
               maxLength={60}
               defaultValue={state.values?.full_name}
               className={inputCls}
-              placeholder="مثال: عامر كمال"
+              placeholder={t("مثال: عامر كمال")}
             />
           </label>
         )}
         <label className="flex flex-col gap-1.5 text-sm text-muted">
-          البريد الإلكتروني
+          {t("البريد الإلكتروني")}
           <input
             name="email"
             type="email"
@@ -97,7 +99,7 @@ export function AuthForm({
           />
         </label>
         <label className="flex flex-col gap-1.5 text-sm text-muted">
-          كلمة المرور
+          {t("كلمة المرور")}
           <input
             name="password"
             type="password"
@@ -107,12 +109,12 @@ export function AuthForm({
             minLength={isSignup ? 8 : undefined}
             className={inputCls}
           />
-          {isSignup && <span className="text-xs">8 أحرف على الأقل</span>}
+          {isSignup && <span className="text-xs">{t("8 أحرف على الأقل")}</span>}
         </label>
 
         {state.error && (
           <p role="alert" className="rounded-xl bg-warn-bg px-4 py-3 text-sm text-warn-ink">
-            {state.error}
+            {t(state.error)}
           </p>
         )}
 
@@ -121,7 +123,7 @@ export function AuthForm({
           disabled={pending}
           className="h-13 rounded-2xl bg-brand text-lg font-semibold text-brand-ink hover:opacity-90 disabled:opacity-60"
         >
-          {pending ? "يرجى الانتظار..." : isSignup ? "إنشاء الحساب" : "تسجيل الدخول"}
+          {pending ? t("يرجى الانتظار...") : isSignup ? t("إنشاء الحساب") : t("تسجيل الدخول")}
         </button>
       </form>
 
@@ -142,10 +144,10 @@ export function AuthForm({
             </svg>
           </span>
           <span className="flex flex-1 flex-col">
-            <b className="text-sm">تستلم مبلغاً؟ أكمل كضيف</b>
-            <span className="text-xs text-muted">امسح رمز المعاملة دون إنشاء حساب</span>
+            <b className="text-sm">{t("تستلم مبلغاً؟ أكمل كضيف")}</b>
+            <span className="text-xs text-muted">{t("امسح رمز المعاملة دون إنشاء حساب")}</span>
           </span>
-          <span className="text-brand" aria-hidden="true">‹</span>
+          <span className="text-brand ltr:-scale-x-100" aria-hidden="true">‹</span>
         </Link>
       )}
     </div>
