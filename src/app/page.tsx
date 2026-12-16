@@ -20,30 +20,37 @@ const steps = [
 
 
 const protections = [
-  "رقم سري (PIN) خاص بكل مستخدم، منفصل عن كلمة المرور",
-  "إيقاف مؤقت لمدة 15 دقيقة بعد 5 محاولات خاطئة",
-  "تأكيد من الطرفين، والمستلم آخر من يؤكد",
-  "عرض المبلغ بالأرقام والكلمات قبل التأكيد",
-  "الإيصال المؤكد لا يمكن تعديله أو حذفه",
-  "لا يطّلع على المعاملة إلا طرفاها",
+  {
+    title: "رقم سري خاص بك",
+    text: "منفصل عن كلمة المرور، ولا يؤكد أحد معاملة باسمك من دونه.",
+    icon: "M7 11V8a5 5 0 0 1 10 0v3 M5 11h14v10H5z M12 15v2",
+  },
+  {
+    title: "قفل تلقائي",
+    text: "يتوقف التأكيد مؤقتاً عند تكرار المحاولات الخاطئة.",
+    icon: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12h6",
+  },
+  {
+    title: "تأكيد من الطرفين",
+    text: "يؤكد الدافع أولاً، ثم المستلم آخراً، كلٌّ من هاتفه.",
+    icon: "M8 7a3 3 0 1 0 0 .01 M16 7a3 3 0 1 0 0 .01 M3 20c0-3 2.5-5 5-5s5 2 5 5 M11 20c0-3 2.5-5 5-5s5 2 5 5",
+  },
+  {
+    title: "مبلغ واضح قبل التأكيد",
+    text: "يظهر المبلغ بالأرقام والكلمات، فلا مجال للخطأ.",
+    icon: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6",
+  },
+  {
+    title: "إيصال لا يُعدَّل",
+    text: "بعد التأكيد لا يمكن تعديل الإيصال أو حذفه.",
+    icon: "M6 3h9l4 4v14H6z M9 12l2 2 4-4",
+  },
+  {
+    title: "خصوصية تامة",
+    text: "لا يطّلع على المعاملة إلا طرفاها.",
+    icon: "M3 12s3.5-7 9-7c2 0 3.7.8 5 1.8 M21 12s-3.5 7-9 7c-2 0-3.7-.8-5-1.8 M4 4l16 16",
+  },
 ];
-
-function Check() {
-  return (
-    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface">
-      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M5 12.5 L10 17 L19 7"
-          fill="none"
-          stroke="var(--brand)"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </span>
-  );
-}
 
 function ReceiptPreview() {
   return (
@@ -181,19 +188,26 @@ export default function Home() {
         </section>
 
         <section id="security" className="scroll-mt-20 bg-surface">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 md:grid-cols-2">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 md:grid-cols-[2fr_3fr]">
             <div className="flex flex-col gap-3">
-              <h2 className="text-3xl font-bold">مصمم للحماية من الاحتيال</h2>
+              <h2 className="text-3xl font-bold">حماية في كل خطوة</h2>
               <p className="leading-7 text-muted">
                 يؤكد الطرفان كل إيصال، كلٌّ برقمه السري ومن هاتفه. لن يطلب منك وصل رقمك السري
                 أبداً، لا برسالة ولا باتصال.
               </p>
             </div>
-            <ul className="grid gap-3">
+            <ul className="grid gap-3 sm:grid-cols-2">
               {protections.map((p) => (
-                <li key={p} className="flex gap-3">
-                  <Check />
-                  <span>{p}</span>
+                <li key={p.title} className="flex gap-3 rounded-2xl border border-line bg-card p-4">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={p.icon} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                  <span className="flex flex-col gap-1">
+                    <b className="font-semibold">{p.title}</b>
+                    <span className="text-sm leading-6 text-muted">{p.text}</span>
+                  </span>
                 </li>
               ))}
             </ul>
