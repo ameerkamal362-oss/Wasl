@@ -10,6 +10,8 @@ import { LiveRefresh } from "@/components/LiveRefresh";
 import { ShareReceipt } from "@/components/ShareReceipt";
 import { KIND_LABEL } from "@/lib/labels";
 import { TxActions } from "./TxActions";
+import { passkeysEnabled } from "@/lib/passkey";
+import { createClient } from "@/lib/supabase/server";
 import { EmailOrGuest } from "@/components/GuestBadge";
 import { TrustLine } from "@/components/TrustLine";
 import { LoanPanel } from "./LoanPanel";
@@ -33,6 +35,12 @@ const EVENT_LABEL: Record<string, string> = {
   objection_reply: "ردّ على الاعتراض",
 };
 
+async function countPasskeys() {
+  const supabase = await createClient();
+  const { count } = await supabase.from("passkeys").select("id", { count: "exact", head: true });
+  return (count ?? 0) > 0;
+}
+
 export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
   const { id } = await params;
   const [user, pin, t, lang] = await Promise.all([requireUser(), getPinStatus(), getT(), getLang()]);
@@ -48,10 +56,11 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
   const turn = myTurn(tx, me);
   const nameOf = (uid: string) => (uid === me ? t("أنت") : firstName(other.full_name));
   const fromTo = t(iPay ? "منك إلى {name}" : "من {name} إليك", { name: otherFirst });
-  const [stats, loan, parent] = await Promise.all([
+  const [stats, loan, parent, hasPasskey] = await Promise.all([
     getTrustStats(other.id),
     tx.kind === "loan" && tx.status === "confirmed" ? getLoan(tx.id, me) : null,
     tx.kind === "repayment" && tx.parent_id ? getLoan(tx.parent_id, me) : null,
+    passkeysEnabled() && !user.isGuest ? countPasskeys() : false,
   ]);
 
   const headline = t(
@@ -274,6 +283,7 @@ export default async function TxPage({ params }: PageProps<"/app/tx/[id]">) {
         canObject={canObject}
         objectMinutesLeft={Math.max(1, Math.ceil((1 - hoursSinceConfirm) * 60))}
         replyTo={replyTo}
+        passkey={hasPasskey}
       />
 
       <details className="rounded-2xl border border-line p-4 text-sm">

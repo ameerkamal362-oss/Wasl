@@ -3,6 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { errorMessage } from "@/lib/errors";
+import { passkeyApprovedClient } from "@/lib/passkey";
+import type { AuthenticationResponseJSON } from "@simplewebauthn/server";
+
+/** A 4-6 digit PIN, or the Face ID / fingerprint answer from the browser. */
+export type Approval = string | { passkey: AuthenticationResponseJSON };
 
 export type ActionResult = { ok: boolean; status?: string; error?: string };
 
@@ -20,11 +25,24 @@ function result(data: unknown, error: unknown): ActionResult {
 }
 
 const validPin = (pin: string) => /^\d{4,6}$/.test(pin);
+
+/** The database client and the PIN value to send: the real PIN, or 'passkey' with a signed approval header. */
+async function approved(a: Approval) {
+  if (typeof a === "string") return validPin(a) ? { supabase: await createClient(), pin: a } : null;
+  const supabase = await passkeyApprovedClient(a.passkey);
+  return supabase ? { supabase, pin: "passkey" } : null;
+}
+const approvalFailed = (a: Approval): ActionResult => ({
+  ok: false,
+  error: errorMessage(typeof a === "string" ? "pin_format" : "passkey_failed"),
+});
 const validId = (id: string) => /^[0-9a-f-]{36}$/i.test(id);
 
-export async function confirmTx(id: string, amountFils: number, pin: string): Promise<ActionResult> {
-  if (!validId(id) || !validPin(pin)) return { ok: false, error: errorMessage("pin_format") };
-  const supabase = await createClient();
+export async function confirmTx(id: string, amountFils: number, approval: Approval): Promise<ActionResult> {
+  if (!validId(id)) return { ok: false, error: errorMessage("not_found") };
+  const ok = await approved(approval);
+  if (!ok) return approvalFailed(approval);
+  const { supabase, pin } = ok;
   const { data, error } = await supabase.rpc("confirm_transaction", {
     p_id: id,
     p_amount_fils: amountFils,
@@ -34,9 +52,11 @@ export async function confirmTx(id: string, amountFils: number, pin: string): Pr
   return result(data, error);
 }
 
-export async function rejectTx(id: string, reason: string, pin: string): Promise<ActionResult> {
-  if (!validId(id) || !validPin(pin)) return { ok: false, error: errorMessage("pin_format") };
-  const supabase = await createClient();
+export async function rejectTx(id: string, reason: string, approval: Approval): Promise<ActionResult> {
+  if (!validId(id)) return { ok: false, error: errorMessage("not_found") };
+  const ok = await approved(approval);
+  if (!ok) return approvalFailed(approval);
+  const { supabase, pin } = ok;
   const { data, error } = await supabase.rpc("reject_transaction", {
     p_id: id,
     p_reason: reason.trim(),
@@ -46,9 +66,11 @@ export async function rejectTx(id: string, reason: string, pin: string): Promise
   return result(data, error);
 }
 
-export async function cancelTx(id: string, pin: string, reason = ""): Promise<ActionResult> {
-  if (!validId(id) || !validPin(pin)) return { ok: false, error: errorMessage("pin_format") };
-  const supabase = await createClient();
+export async function cancelTx(id: string, approval: Approval, reason = ""): Promise<ActionResult> {
+  if (!validId(id)) return { ok: false, error: errorMessage("not_found") };
+  const ok = await approved(approval);
+  if (!ok) return approvalFailed(approval);
+  const { supabase, pin } = ok;
   const { data, error } = await supabase.rpc("cancel_transaction", {
     p_id: id,
     p_pin: pin,
@@ -58,11 +80,11 @@ export async function cancelTx(id: string, pin: string, reason = ""): Promise<Ac
   return result(data, error);
 }
 
-export async function replyObjection(txId: string, objectionId: number, reply: string, pin: string): Promise<ActionResult> {
-  if (!validId(txId) || !Number.isSafeInteger(objectionId) || !validPin(pin)) {
-    return { ok: false, error: errorMessage("pin_format") };
-  }
-  const supabase = await createClient();
+export async function replyObjection(txId: string, objectionId: number, reply: string, approval: Approval): Promise<ActionResult> {
+  if (!validId(txId) || !Number.isSafeInteger(objectionId)) return { ok: false, error: errorMessage("not_found") };
+  const ok = await approved(approval);
+  if (!ok) return approvalFailed(approval);
+  const { supabase, pin } = ok;
   const { data, error } = await supabase.rpc("reply_objection", {
     p_objection: objectionId,
     p_reply: reply.trim(),
@@ -72,9 +94,11 @@ export async function replyObjection(txId: string, objectionId: number, reply: s
   return result(data, error);
 }
 
-export async function objectTx(id: string, reason: string, pin: string): Promise<ActionResult> {
-  if (!validId(id) || !validPin(pin)) return { ok: false, error: errorMessage("pin_format") };
-  const supabase = await createClient();
+export async function objectTx(id: string, reason: string, approval: Approval): Promise<ActionResult> {
+  if (!validId(id)) return { ok: false, error: errorMessage("not_found") };
+  const ok = await approved(approval);
+  if (!ok) return approvalFailed(approval);
+  const { supabase, pin } = ok;
   const { data, error } = await supabase.rpc("object_transaction", {
     p_id: id,
     p_reason: reason.trim(),

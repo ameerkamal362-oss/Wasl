@@ -9,6 +9,8 @@ import { EmailOrGuest } from "@/components/GuestBadge";
 import { SaveGuest, SetPassword } from "@/components/SaveGuest";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/server";
+import { passkeysEnabled } from "@/lib/passkey";
+import { PasskeySettings, type PasskeyRow } from "@/components/PasskeySettings";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("حسابي") };
@@ -19,6 +21,10 @@ export default async function AccountPage() {
   const user = await requireUser();
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
+  const showPasskeys = !user.isGuest && passkeysEnabled();
+  const { data: keys } = showPasskeys
+    ? await supabase.from("passkeys").select("id, device_name, created_at, last_used_at").order("created_at")
+    : { data: null };
   const needsPassword = !user.isGuest && auth.user?.user_metadata?.needs_password === true;
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-5">
@@ -41,6 +47,7 @@ export default async function AccountPage() {
         <span className="text-sm text-muted">{t("يمسحه الآخرون بدلاً من كتابة بريدك الإلكتروني")}</span>
       </Link>
       )}
+      {showPasskeys && <PasskeySettings keys={(keys ?? []) as PasskeyRow[]} />}
       <div className="flex items-center justify-between rounded-2xl border border-line p-4">
         <span>{t("الوضع الداكن")}</span>
         <ThemeToggle />

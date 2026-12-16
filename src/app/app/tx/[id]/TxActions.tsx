@@ -9,7 +9,8 @@ import { formatKD } from "@/lib/money";
 import type { MyTurn } from "@/lib/tx";
 import { CANCEL_REASONS } from "@/lib/claim";
 import { useT } from "@/lib/i18n/client";
-import { cancelTx, confirmTx, objectTx, rejectTx, replyObjection, type ActionResult } from "./actions";
+import { cancelTx, confirmTx, objectTx, rejectTx, replyObjection, type ActionResult, type Approval } from "./actions";
+import { PasskeyButton } from "@/components/PasskeyButton";
 
 type Op = "confirm" | "reject" | "cancel" | "object" | "reply";
 
@@ -23,6 +24,8 @@ type Props = {
   objectMinutesLeft: number;
   /** An objection by the other side that I haven't answered yet. */
   replyTo: number | null;
+  /** The user turned on Face ID / fingerprint. */
+  passkey?: boolean;
 };
 
 const OP_TITLE: Record<Op, string> = {
@@ -80,16 +83,16 @@ export function TxActions(p: Props) {
     setError(null);
   }
 
-  function submit() {
+  function submit(approval: Approval = pin) {
     if (!op) return;
     setError(null);
     start(async () => {
       let res: ActionResult;
-      if (op === "confirm") res = await confirmTx(p.id, p.amountFils, pin);
-      else if (op === "reject") res = await rejectTx(p.id, reason, pin);
-      else if (op === "cancel") res = await cancelTx(p.id, pin, p.turn === "dispute_payer" ? "" : reason);
-      else if (op === "reply" && p.replyTo !== null) res = await replyObjection(p.id, p.replyTo, reason, pin);
-      else res = await objectTx(p.id, reason, pin);
+      if (op === "confirm") res = await confirmTx(p.id, p.amountFils, approval);
+      else if (op === "reject") res = await rejectTx(p.id, reason, approval);
+      else if (op === "cancel") res = await cancelTx(p.id, approval, p.turn === "dispute_payer" ? "" : reason);
+      else if (op === "reply" && p.replyTo !== null) res = await replyObjection(p.id, p.replyTo, reason, approval);
+      else res = await objectTx(p.id, reason, approval);
       setPin("");
       if (!res.ok) {
         setError(res.error ? t(res.error) : null);
@@ -205,7 +208,15 @@ export function TxActions(p: Props) {
           </div>
         </div>
       )}
-      <p className="text-sm font-semibold">{t("أدخل رقمك السري")}</p>
+      {p.passkey && (
+        <PasskeyButton
+          disabled={pending || (needsReason && reason.trim().length < 2)}
+          label={submitLabel}
+          onApproved={(passkey) => submit({ passkey })}
+          onError={setError}
+        />
+      )}
+      <p className="text-sm font-semibold">{p.passkey ? t("أو أدخل رقمك السري") : t("أدخل رقمك السري")}</p>
       <PinPad value={pin} onChange={setPin} disabled={pending} label="الرقم السري" />
       {error && (
         <p role="alert" className="w-full max-w-xs rounded-xl bg-warn-bg px-4 py-3 text-center text-sm text-warn-ink">
@@ -215,7 +226,7 @@ export function TxActions(p: Props) {
       <div className="flex w-full max-w-xs flex-col gap-2">
         <button
           type="button"
-          onClick={submit}
+          onClick={() => submit()}
           disabled={pending || pin.length < 4 || (needsReason && reason.trim().length < 2)}
           className={`h-14 rounded-2xl text-lg font-bold disabled:opacity-50 ${
             op === "reject" || op === "object" ? "bg-warn-ink text-white" : "bg-brand text-brand-ink"
