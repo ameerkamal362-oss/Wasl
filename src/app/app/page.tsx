@@ -278,7 +278,8 @@ export default async function AppHome() {
           </div>
         )}
       </section>
-      <GuideBubbles steps={GUIDE} />
+      {/* Never cover an urgent "your turn" card with the tour. */}
+      {todo.length === 0 && <GuideBubbles steps={GUIDE} />}
     </div>
   );
 }
