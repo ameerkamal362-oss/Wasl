@@ -76,7 +76,7 @@ export default async function AppHome() {
         </div>
         <QuickActions canCreate={canCreate} />
         <HowItWorks />
-        <GuideBubbles steps={GUIDE} />
+        <GuideBubbles steps={GUIDE} userId={user.id} />
       </div>
     );
   }
@@ -279,7 +279,7 @@ export default async function AppHome() {
         )}
       </section>
       {/* Never cover an urgent "your turn" card with the tour. */}
-      {todo.length === 0 && <GuideBubbles steps={GUIDE} />}
+      {todo.length === 0 && <GuideBubbles steps={GUIDE} userId={user.id} />}
     </div>
   );
 }

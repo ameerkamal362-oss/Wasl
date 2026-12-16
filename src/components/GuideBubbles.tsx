@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n/client";
 export type GuideStep = { target: string; title: string; text: string };
 
 const KEY = "wasl-guide-v1";
+const MAX_W = 384;
 const PAD = 6;
 
 /** Visible element for a data-guide name (the nav exists twice: phone bar and desktop sidebar). */
@@ -19,7 +20,9 @@ function findTarget(name: string): HTMLElement | null {
 }
 
 /** First-visit tips that point at the real buttons. Shown once, skippable. */
-export function GuideBubbles({ steps: all }: { steps: GuideStep[] }) {
+/** Seen-flag is per account, so a new account on the same browser still gets the tips. */
+export function GuideBubbles({ steps: all, userId }: { steps: GuideStep[]; userId: string }) {
+  const key = `${KEY}:${userId}`;
   const t = useT();
   const [steps, setSteps] = useState<GuideStep[]>([]);
   const [i, setI] = useState<number | null>(null);
@@ -27,7 +30,7 @@ export function GuideBubbles({ steps: all }: { steps: GuideStep[] }) {
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(KEY)) return;
+      if (localStorage.getItem(key)) return;
     } catch {
       return;
     }
@@ -40,7 +43,7 @@ export function GuideBubbles({ steps: all }: { steps: GuideStep[] }) {
       }
     }, 600);
     return () => clearTimeout(t);
-  }, [all]);
+  }, [all, key]);
 
   const step = i === null ? null : steps[i];
 
@@ -69,10 +72,10 @@ export function GuideBubbles({ steps: all }: { steps: GuideStep[] }) {
 
   const finish = useCallback(() => {
     try {
-      localStorage.setItem(KEY, "1");
+      localStorage.setItem(key, "1");
     } catch {}
     setI(null);
-  }, []);
+  }, [key]);
 
   useEffect(() => {
     if (!step) return;
@@ -87,7 +90,12 @@ export function GuideBubbles({ steps: all }: { steps: GuideStep[] }) {
   const vh = window.innerHeight;
   const below = rect.bottom + 190 < vh;
   const bubbleTop = below ? rect.bottom + 14 : Math.max(12, rect.top - 14);
-  const arrowRight = Math.min(Math.max(window.innerWidth - rect.right + rect.width / 2 - 8, 24), window.innerWidth - 40);
+  // Anchor the bubble under/over its target (not page-centred), kept inside the screen.
+  const vw = window.innerWidth;
+  const width = Math.min(MAX_W, vw - 32);
+  const center = rect.left + rect.width / 2;
+  const left = Math.min(Math.max(center - width / 2, 16), vw - width - 16);
+  const arrowLeft = Math.min(Math.max(center - left - 8, 20), width - 36);
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="guide-title">
@@ -104,13 +112,13 @@ export function GuideBubbles({ steps: all }: { steps: GuideStep[] }) {
         }}
       />
       <div
-        className="absolute inset-x-4 mx-auto flex max-w-sm flex-col gap-3 rounded-2xl bg-card p-4 text-ink shadow-2xl"
-        style={below ? { top: bubbleTop } : { top: bubbleTop, transform: "translateY(-100%)" }}
+        className="absolute flex flex-col gap-3 rounded-2xl bg-card p-4 text-ink shadow-2xl transition-all duration-300"
+        style={below ? { top: bubbleTop, left, width } : { top: bubbleTop, left, width, transform: "translateY(-100%)" }}
       >
         <span
           aria-hidden="true"
           className="absolute h-4 w-4 rotate-45 bg-card"
-          style={below ? { top: -8, right: arrowRight - 16 } : { bottom: -8, right: arrowRight - 16 }}
+          style={below ? { top: -8, left: arrowLeft } : { bottom: -8, left: arrowLeft }}
         />
         <div className="flex items-center justify-between">
           <b id="guide-title" className="text-base">
