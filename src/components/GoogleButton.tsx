@@ -4,7 +4,6 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n/client";
 
-export const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1";
 
 /** One-tap sign in / sign up with Google. Google has already verified the email. */
 export function GoogleButton({ next = "/app" }: { next?: string }) {

@@ -8,7 +8,7 @@ import { firstName, fmtDateTime, fmtDay, fmtTime, hoursSince, receiptNo } from "
 import { StatusBadge } from "@/components/StatusBadge";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { ShareReceipt } from "@/components/ShareReceipt";
-import { KIND_LABEL } from "@/components/TxRow";
+import { KIND_LABEL } from "@/lib/labels";
 import { TxActions } from "./TxActions";
 import { EmailOrGuest } from "@/components/GuestBadge";
 import { TrustLine } from "@/components/TrustLine";

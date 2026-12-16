@@ -5,7 +5,8 @@ import { useActionState } from "react";
 import type { FormState } from "@/app/(auth)/actions";
 import { LogoMark } from "@/components/Logo";
 import { useT } from "@/lib/i18n/client";
-import { GoogleButton, googleEnabled } from "@/components/GoogleButton";
+import { GoogleButton } from "@/components/GoogleButton";
+import { googleEnabled } from "@/lib/flags";
 
 type Mode = "signup" | "login";
 
@@ -16,10 +17,12 @@ export function AuthForm({
   mode,
   action,
   next,
+  notice,
 }: {
   mode: Mode;
   action: (prev: FormState, form: FormData) => Promise<FormState>;
   next?: string;
+  notice?: "confirmed" | "link_expired";
 }) {
   const t = useT();
   const [state, formAction, pending] = useActionState(action, {});
@@ -34,6 +37,17 @@ export function AuthForm({
           {isSignup ? t("يستغرق دقيقة واحدة، ثم تختار رقمك السري.") : t("سجّل الدخول لمتابعة إيصالاتك.")}
         </p>
       </div>
+
+      {notice === "confirmed" && !state.error && (
+        <p role="status" className="rounded-2xl bg-ok-bg px-4 py-3 text-center text-sm text-ok-ink">
+          {t("✓ تم تأكيد بريدك الإلكتروني. سجّل الدخول بكلمة المرور لإكمال الإعداد.")}
+        </p>
+      )}
+      {notice === "link_expired" && !state.error && (
+        <p role="alert" className="rounded-2xl bg-warn-bg px-4 py-3 text-center text-sm text-warn-ink">
+          {t("انتهت صلاحية رابط التأكيد أو سبق استخدامه. جرّب تسجيل الدخول، وإن لم يُؤكَّد بريدك أنشئ الحساب مجدداً.")}
+        </p>
+      )}
 
       <nav aria-label={t("نوع الدخول")} className="grid grid-cols-2 rounded-2xl bg-surface p-1">
         <Link

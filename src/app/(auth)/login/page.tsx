@@ -8,6 +8,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { next } = await searchParams;
-  return <AuthForm mode="login" action={signIn} next={typeof next === "string" ? next : undefined} />;
+  const { next, notice } = await searchParams;
+  return (
+    <AuthForm
+      mode="login"
+      action={signIn}
+      next={typeof next === "string" ? next : undefined}
+      notice={notice === "confirmed" || notice === "link_expired" ? notice : undefined}
+    />
+  );
 }

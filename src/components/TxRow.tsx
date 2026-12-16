@@ -11,7 +11,7 @@ import type { Person, Tx } from "@/lib/tx";
 // Local copy: lib/tx is server-only and this is a client component.
 const counterpart = (tx: Tx, me: string): Person => (tx.payer_id === me ? tx.receiver : tx.payer);
 
-export const KIND_LABEL = { cash: "دفعة نقدية", loan: "سلفة", repayment: "سداد سلفة" } as const;
+import { KIND_LABEL } from "@/lib/labels";
 
 /** One transaction in a list, from my point of view (+ I received, - I paid). */
 export function TxRow({ tx, me }: { tx: Tx; me: string }) {

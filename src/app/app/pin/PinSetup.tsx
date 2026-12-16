@@ -22,6 +22,11 @@ export function PinSetup({ next: dest }: { next: string }) {
     setError(null);
     if (stage === "enter") {
       if (first.length < 4) return setError("يجب أن يتكون الرقم من 4 أرقام على الأقل.");
+      // Same rule as the server (private.is_weak_pin), checked now so nobody types it twice for nothing.
+      if (/^(\d)\1+$/.test(first) || "0123456789".includes(first) || "9876543210".includes(first)) {
+        setFirst("");
+        return setError("الرقم سهل التخمين. تجنّب 1234 و0000 والأرقام المتسلسلة.");
+      }
       setStage("confirm");
       return;
     }
