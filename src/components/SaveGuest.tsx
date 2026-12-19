@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/lib/i18n/client";
@@ -136,6 +137,70 @@ export function SetPassword() {
       <button type="submit" disabled={pending} className="h-12 rounded-2xl bg-brand font-bold text-brand-ink disabled:opacity-50">
         {pending ? t("يرجى الانتظار...") : t("حفظ كلمة المرور")}
       </button>
+    </form>
+  );
+}
+
+/** Home-screen reminder for guests: the account lives on this phone only. */
+export function SaveGuestBanner() {
+  const t = useT();
+  return (
+    <Link
+      href="/app/account"
+      className="flex items-center gap-3 rounded-2xl border border-brand/30 bg-brand/5 p-4 transition-colors hover:bg-brand/10"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24">
+          <path
+            d="M4 6h16v12H4z M4 7l8 6 8-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+      <span className="flex flex-1 flex-col gap-0.5">
+        <b className="text-sm">{t("احفظ حسابك ببريد إلكتروني")}</b>
+        <span className="text-xs leading-5 text-muted">
+          {t("حساب الضيف محفوظ على هذا الهاتف فقط. أضف بريدك لتحتفظ بإيصالاتك وتنشئ معاملات.")}
+        </span>
+      </span>
+      <span className="text-brand ltr:-scale-x-100" aria-hidden="true">‹</span>
+    </Link>
+  );
+}
+
+/** Guests lose the account when they sign out, so ask once before doing it. */
+export function GuestSignOut({ action }: { action: () => Promise<void> }) {
+  const t = useT();
+  const [sure, setSure] = useState(false);
+  if (!sure) {
+    return (
+      <button
+        type="button"
+        onClick={() => setSure(true)}
+        className="h-12 w-full rounded-2xl border border-line font-semibold text-warn-ink hover:bg-warn-bg"
+      >
+        {t("تسجيل الخروج")}
+      </button>
+    );
+  }
+  return (
+    <form action={action} className="wasl-fade flex flex-col gap-3 rounded-2xl border-2 border-warn-ink/40 bg-warn-bg p-4" role="alertdialog" aria-labelledby="guest-out">
+      <b id="guest-out" className="text-warn-ink">{t("هل تريد الخروج من حساب الضيف؟")}</b>
+      <p className="text-sm leading-6 text-warn-ink">
+        {t("حساب الضيف لا يرتبط ببريد إلكتروني، فلن تتمكن من العودة إليه بعد الخروج، ولن ترى إيصالاتك مرة أخرى. احفظه ببريدك الإلكتروني أولاً.")}
+      </p>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => setSure(false)} className="h-12 flex-1 rounded-2xl bg-brand font-semibold text-brand-ink">
+          {t("البقاء في الحساب")}
+        </button>
+        <button type="submit" className="h-12 flex-1 rounded-2xl border border-warn-ink/40 font-semibold text-warn-ink">
+          {t("الخروج على أي حال")}
+        </button>
+      </div>
     </form>
   );
 }

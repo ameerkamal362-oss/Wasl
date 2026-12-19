@@ -142,27 +142,35 @@ export function AuthForm({
       </form>
 
       {!next && (
-        <Link
-          href="/scan"
-          className="flex items-center gap-3 rounded-2xl border border-dashed border-line p-4 hover:bg-surface"
-        >
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 18h2v2h-2z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-          <span className="flex flex-1 flex-col">
-            <b className="text-sm">{t("تستلم مبلغاً؟ أكمل كضيف")}</b>
-            <span className="text-xs text-muted">{t("امسح رمز المعاملة دون إنشاء حساب")}</span>
-          </span>
-          <span className="text-brand ltr:-scale-x-100" aria-hidden="true">‹</span>
-        </Link>
+        <>
+          <div className="flex items-center gap-3 text-xs text-muted" aria-hidden="true">
+            <span className="h-px flex-1 bg-line" />
+            {t("أو")}
+            <span className="h-px flex-1 bg-line" />
+          </div>
+          <Link
+            href="/guest"
+            className="group flex items-center gap-3 rounded-2xl border border-line p-4 transition-colors hover:border-brand hover:bg-surface"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <span className="flex flex-1 flex-col">
+              <b className="text-sm">{t("الدخول كضيف")}</b>
+              <span className="text-xs text-muted">{t("دون بريد إلكتروني: اسمك ورقم سري فقط")}</span>
+            </span>
+            <span className="text-brand transition-transform group-hover:-translate-x-1 ltr:-scale-x-100 ltr:group-hover:translate-x-1" aria-hidden="true">‹</span>
+          </Link>
+        </>
       )}
     </div>
   );

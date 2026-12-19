@@ -11,6 +11,7 @@ const ICONS = {
   requests: "M5 4 H19 V20 L15.5 17.5 L12 20 L8.5 17.5 L5 20 Z M9 10 L11 12 L15 8",
   account: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7",
   plus: "M12 5 V19 M5 12 H19",
+  scan: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h2v2h-2z M18 18h2v2h-2z",
 };
 
 const ITEMS = [
@@ -41,9 +42,12 @@ function Badge({ count }: { count: number }) {
   );
 }
 
-/** Bottom bar with a centre "+" on phones, sidebar on desktop. */
-export function AppNav({ pending }: { pending: number }) {
+/** Bottom bar with a centre "+" on phones, sidebar on desktop. Guests get "scan" instead of "+". */
+export function AppNav({ pending, guest = false }: { pending: number; guest?: boolean }) {
   const t = useT();
+  const main = guest
+    ? { href: "/scan", label: "امسح الرمز", icon: ICONS.scan }
+    : { href: "/app/new", label: "معاملة جديدة", icon: ICONS.plus };
   const path = usePathname();
   const [a, b, c, d] = ITEMS;
 
@@ -77,11 +81,13 @@ export function AppNav({ pending }: { pending: number }) {
           {tab(b)}
           <div className="flex flex-1 justify-center">
             <Link
-              href="/app/new"
-              aria-label={t("معاملة جديدة")}
-              className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-brand-ink shadow-lg shadow-brand/30"
+              href={main.href}
+              aria-label={t(main.label)}
+              className={`-mt-6 flex h-14 w-14 items-center justify-center rounded-full shadow-lg ${
+                guest ? "bg-accent text-white shadow-accent/30" : "bg-brand text-brand-ink shadow-brand/30"
+              }`}
             >
-              <Icon d={ICONS.plus} size={28} />
+              <Icon d={main.icon} size={guest ? 26 : 28} />
             </Link>
           </div>
           {tab(c)}
@@ -92,10 +98,12 @@ export function AppNav({ pending }: { pending: number }) {
       <aside aria-label={t("التنقل")} className="hidden w-60 shrink-0 md:block">
         <div className="sticky top-6 flex flex-col gap-1">
           <Link
-            href="/app/new"
-            className="mb-3 flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand font-semibold text-brand-ink hover:opacity-90"
+            href={main.href}
+            className={`mb-3 flex h-12 items-center justify-center gap-2 rounded-2xl font-semibold hover:opacity-90 ${
+              guest ? "bg-accent text-white" : "bg-brand text-brand-ink"
+            }`}
           >
-            <Icon d={ICONS.plus} size={20} /> {t("معاملة جديدة")}
+            <Icon d={main.icon} size={20} /> {t(main.label)}
           </Link>
           {ITEMS.map((it) => {
             const on = isActive(path, it.href);

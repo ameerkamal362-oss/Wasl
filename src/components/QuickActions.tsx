@@ -51,7 +51,7 @@ function Action({
 /** The two things people come to do: pay/lend, or receive. */
 export function QuickActions({ canCreate }: { canCreate: boolean }) {
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className={`grid gap-3 ${canCreate ? "md:grid-cols-2" : ""}`}>
       {canCreate && (
         <Action
           href="/app/new"
@@ -64,8 +64,8 @@ export function QuickActions({ canCreate }: { canCreate: boolean }) {
       )}
       <Action
         href="/scan"
-        title="أستلم مبلغاً"
-        sub="امسح رمز المعاملة الظاهر على هاتف من يدفع لك."
+        title={canCreate ? "أستلم مبلغاً" : "امسح الرمز"}
+        sub={canCreate ? "امسح رمز المعاملة الظاهر على هاتف من يدفع لك." : "اطلب ممن يدفع لك أن يعرض رمز المعاملة، ثم امسحه هنا."}
         icon={RECEIVE}
         tone="accent"
         guide="receive"
@@ -74,9 +74,11 @@ export function QuickActions({ canCreate }: { canCreate: boolean }) {
   );
 }
 
-export function HowItWorks() {
+export function HowItWorks({ guest = false }: { guest?: boolean }) {
   const t = useT();
-  const steps = ["تنشئ المعاملة بالمبلغ", "تسلّم النقود وتؤكد برقمك السري", "يؤكد المستلم، فيصدر الإيصال"];
+  const steps = guest
+    ? ["يعرض الدافع رمز المعاملة على هاتفه", "تمسح الرمز وتراجع المبلغ واسم الدافع", "تستلم النقود وتؤكد برقمك السري، فيصدر الإيصال"]
+    : ["تنشئ المعاملة بالمبلغ", "تسلّم النقود وتؤكد برقمك السري", "يؤكد المستلم، فيصدر الإيصال"];
   return (
     <section aria-labelledby="how" className="flex flex-col gap-3 rounded-3xl bg-surface p-5">
       <h2 id="how" className="font-bold">

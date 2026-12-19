@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LangToggle } from "@/components/LangToggle";
 import { ScanClient } from "./ScanClient";
+import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())("امسح رمز المعاملة") };
@@ -18,10 +19,13 @@ const STEPS = [
 
 export default async function ScanPage() {
   const t = await getT();
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  const signedIn = Boolean(data.user);
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4">
-        <Link href="/" aria-label={t("وصل، الصفحة الرئيسية")}>
+        <Link href={signedIn ? "/app" : "/"} aria-label={t("وصل، الصفحة الرئيسية")}>
           <Logo />
         </Link>
         <div className="flex items-center gap-2">
@@ -46,12 +50,18 @@ export default async function ScanPage() {
             ))}
           </ol>
           <ScanClient />
-          <p className="text-center text-sm text-muted">
-            {t("لديك حساب؟")}{" "}
-            <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-brand">
-              {t("سجّل الدخول")}
+          {signedIn ? (
+            <Link href="/app" className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-brand">
+              {t("رجوع إلى الرئيسية")}
             </Link>
-          </p>
+          ) : (
+            <p className="text-center text-sm text-muted">
+              {t("لديك حساب؟")}{" "}
+              <Link href="/login" className="inline-flex min-h-11 items-center font-semibold text-brand">
+                {t("سجّل الدخول")}
+              </Link>
+            </p>
+          )}
         </div>
       </main>
       <p className="px-4 pb-6 text-center text-xs text-muted">{t("وصل سجلّ بين طرفين، وليس عقداً قانونياً.")}</p>

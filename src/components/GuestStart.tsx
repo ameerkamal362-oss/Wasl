@@ -7,12 +7,12 @@ import { useT } from "@/lib/i18n/client";
 
 /**
  * "Continue without an email": a Supabase anonymous account tied to this phone,
- * then a PIN, then straight back to the same QR.
+ * then a PIN, then on to `next` (the same QR, or the app home).
  */
-export function GuestStart({ next }: { next: string }) {
+export function GuestStart({ next, startOpen = false }: { next: string; startOpen?: boolean }) {
   const router = useRouter();
   const t = useT();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();

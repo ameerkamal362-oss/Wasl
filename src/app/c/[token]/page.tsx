@@ -12,7 +12,7 @@ import { getTrustStats } from "@/lib/tx";
 import { TrustLine } from "@/components/TrustLine";
 import { ClaimButton } from "./ClaimButton";
 import { DeclineClaim } from "./DeclineClaim";
-import { GuestStart } from "./GuestStart";
+import { GuestStart } from "@/components/GuestStart";
 import { LangToggle } from "@/components/LangToggle";
 import { getLang, getT } from "@/lib/i18n/server";
 

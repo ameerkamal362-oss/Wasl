@@ -6,7 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LangToggle } from "@/components/LangToggle";
 import { EmailOrGuest } from "@/components/GuestBadge";
-import { SaveGuest, SetPassword } from "@/components/SaveGuest";
+import { GuestSignOut, SaveGuest, SetPassword } from "@/components/SaveGuest";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n/server";
 import { passkeysEnabled } from "@/lib/passkey";
@@ -59,14 +59,18 @@ export default async function AccountPage() {
       <div className="rounded-2xl border border-line p-4 text-sm leading-7 text-muted">
         <b className="text-ink">{t("رقمك السري مفعّل.")}</b> {t("لا تشاركه مع أحد، ولن يطلبه منك وصل أبداً، لا برسالة ولا باتصال. بعد 5 محاولات خاطئة يتوقف التأكيد مؤقتاً لمدة 15 دقيقة.")}
       </div>
-      <form action={signOut}>
-        <button
-          type="submit"
-          className="h-12 w-full rounded-2xl border border-line font-semibold text-warn-ink hover:bg-warn-bg"
-        >
-          {t("تسجيل الخروج")}
-        </button>
-      </form>
+      {user.isGuest ? (
+        <GuestSignOut action={signOut} />
+      ) : (
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="h-12 w-full rounded-2xl border border-line font-semibold text-warn-ink hover:bg-warn-bg"
+          >
+            {t("تسجيل الخروج")}
+          </button>
+        </form>
+      )}
       <p className="text-center text-xs text-muted">{t("وصل سجلّ بين طرفين، وليس عقداً قانونياً.")}</p>
     </div>
   );

@@ -10,6 +10,7 @@ import { TxRow } from "@/components/TxRow";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { HowItWorks, QuickActions } from "@/components/QuickActions";
 import { GuideBubbles, type GuideStep } from "@/components/GuideBubbles";
+import { SaveGuestBanner } from "@/components/SaveGuest";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { getLang, getT } from "@/lib/i18n/server";
 
@@ -76,8 +77,9 @@ export default async function AppHome() {
           <p className="text-sm text-muted">{t("اختر واحدة، وسنرشدك خطوة بخطوة.")}</p>
         </div>
         <QuickActions canCreate={canCreate} />
+        {user.isGuest && <SaveGuestBanner />}
         <InstallPrompt />
-        <HowItWorks />
+        <HowItWorks guest={user.isGuest} />
         <GuideBubbles steps={GUIDE} userId={user.id} />
       </div>
     );
@@ -183,6 +185,7 @@ export default async function AppHome() {
 
         <div className="flex flex-col gap-3 md:col-span-2">
           <QuickActions canCreate={canCreate} />
+          {user.isGuest && <SaveGuestBanner />}
           {todo.length === 0 && (
             <p className="rounded-2xl bg-ok-bg px-4 py-3 text-center text-sm font-semibold text-ok-ink">
               {t("لا توجد طلبات بانتظارك ✓")}
